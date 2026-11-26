@@ -194,7 +194,6 @@ public class ChunkManager
 		int chunkZ = clientboundLevelChunkWithLightPacket.getZ();
 		if (chunkX < -this.chunkRadius || chunkX >= this.chunkRadius || chunkZ < -this.chunkRadius || chunkZ >= this.chunkRadius)
 		{
-			LogManager.getLogger().info("Ignoring java level chunk {}, {} (outside chunk radius {})", chunkX, chunkZ, this.chunkRadius);
 			return;
 		}
 		Chunk bedrockChunk = this.getChunk(clientboundLevelChunkWithLightPacket.getX(), clientboundLevelChunkWithLightPacket.getZ());
@@ -381,13 +380,13 @@ public class ChunkManager
 		{
 			bedrockChanged = true;
 			this.sendBlockUpdate(position, 0, chunk.getBlock(blockX, blockY, blockZ, 0));
+			this.playerSession.onBlockChanged(position, previousBlock, chunk.getBlock(blockX, blockY, blockZ, 0));
 
 			String previousName = BedrockBlocks.getName(previousBlock);
 			if (previousName != null && previousName.startsWith("minecraft:adventure_chest_"))
 			{
 				this.playerSession.onAdventureChestBlockRemoved(previousName.substring("minecraft:adventure_chest_".length()), position);
 			}
-			this.playerSession.onBlockChanged(position, chunk.getBlock(blockX, blockY, blockZ, 0));
 		}
 
 		if (chunk.setBlock(blockX, blockY, blockZ, 1, bedrockMapping != null && bedrockMapping.waterlogged ? BedrockBlocks.WATER : BedrockBlocks.AIR))
