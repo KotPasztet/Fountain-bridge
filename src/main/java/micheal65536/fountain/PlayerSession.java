@@ -897,9 +897,13 @@ public final class PlayerSession
 
 	public void onBlockChanged(@NotNull Vector3i position, int bedrockBlockId)
 	{
-		if (this.damagedBlocks.remove(position))
+		if (this.damagedBlocks.contains(position))
 		{
 			this.sendBlockDamage(position, bedrockBlockId, 0.0f);
+			if (bedrockBlockId != BedrockBlocks.AIR)
+			{
+				this.damagedBlocks.remove(position);
+			}
 		}
 	}
 
