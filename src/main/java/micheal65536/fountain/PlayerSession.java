@@ -113,6 +113,7 @@ import micheal65536.fountain.utils.InventoryManager;
 import micheal65536.fountain.utils.ItemTranslator;
 import micheal65536.fountain.utils.entities.ItemJavaEntityInstance;
 import micheal65536.fountain.utils.entities.LocalPlayerJavaEntityInstance;
+import micheal65536.fountain.utils.entities.RemotePlayerJavaEntityInstance;
 
 import java.io.Closeable;
 import java.io.IOException;
@@ -655,6 +656,16 @@ public final class PlayerSession
 			name = "Player";
 		}
 		this.remotePlayerEntityIds.put(clientboundAddEntityPacket.getEntityId(), profileId);
+		RemotePlayerJavaEntityInstance entityInstance = new RemotePlayerJavaEntityInstance(profileId, name);
+		entityInstance.setInitialPosition(
+				Vector3f.from(clientboundAddEntityPacket.getX(), clientboundAddEntityPacket.getY(), clientboundAddEntityPacket.getZ()),
+				Vector3f.ZERO,
+				true,
+				clientboundAddEntityPacket.getYaw(),
+				clientboundAddEntityPacket.getPitch(),
+				clientboundAddEntityPacket.getHeadYaw()
+		);
+		this.entityManager.registerJavaEntity(clientboundAddEntityPacket.getEntityId(), entityInstance);
 		LogManager.getLogger().info("Remote player added: {} ({}) entity {} at {}, {}, {}", name, profileId, clientboundAddEntityPacket.getEntityId(), clientboundAddEntityPacket.getX(), clientboundAddEntityPacket.getY(), clientboundAddEntityPacket.getZ());
 	}
 

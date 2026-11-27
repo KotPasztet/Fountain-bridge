@@ -20,8 +20,11 @@ import org.cloudburstmc.protocol.bedrock.data.entity.EntityDataType;
 import org.cloudburstmc.protocol.bedrock.data.entity.EntityEventType;
 import org.cloudburstmc.protocol.bedrock.data.entity.EntityFlag;
 import org.cloudburstmc.protocol.bedrock.data.inventory.ItemData;
+import org.cloudburstmc.protocol.bedrock.data.skin.ImageData;
+import org.cloudburstmc.protocol.bedrock.data.skin.SerializedSkin;
 import org.cloudburstmc.protocol.bedrock.packet.AddEntityPacket;
 import org.cloudburstmc.protocol.bedrock.packet.AddItemEntityPacket;
+import org.cloudburstmc.protocol.bedrock.packet.AddPlayerPacket;
 import org.cloudburstmc.protocol.bedrock.packet.AnimatePacket;
 import org.cloudburstmc.protocol.bedrock.packet.BedrockPacket;
 import org.cloudburstmc.protocol.bedrock.packet.EntityEventPacket;
@@ -29,6 +32,7 @@ import org.cloudburstmc.protocol.bedrock.packet.MobArmorEquipmentPacket;
 import org.cloudburstmc.protocol.bedrock.packet.MobEquipmentPacket;
 import org.cloudburstmc.protocol.bedrock.packet.MoveEntityAbsolutePacket;
 import org.cloudburstmc.protocol.bedrock.packet.MoveEntityDeltaPacket;
+import org.cloudburstmc.protocol.bedrock.packet.PlayerListPacket;
 import org.cloudburstmc.protocol.bedrock.packet.RemoveEntityPacket;
 import org.cloudburstmc.protocol.bedrock.packet.SetEntityDataPacket;
 import org.cloudburstmc.protocol.bedrock.packet.SetEntityMotionPacket;
@@ -38,6 +42,8 @@ import org.jetbrains.annotations.Nullable;
 
 import micheal65536.fountain.PlayerSession;
 import micheal65536.fountain.utils.entities.LocalPlayerJavaEntityInstance;
+import micheal65536.fountain.utils.entities.RemotePlayerBedrockEntityInstance;
+import micheal65536.fountain.utils.entities.RemotePlayerJavaEntityInstance;
 
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -45,6 +51,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 public class EntityManager
@@ -105,6 +112,12 @@ public class EntityManager
 			throw new IllegalArgumentException("Bedrock entity instance has already been added");
 		}
 
+		if (entityInstance instanceof RemotePlayerBedrockEntityInstance)
+		{
+			this.addBedrockPlayerEntity(entityInstance, ((RemotePlayerBedrockEntityInstance) entityInstance).getUuid(), ((RemotePlayerBedrockEntityInstance) entityInstance).getName());
+			return;
+		}
+
 		entityInstance.instanceId = this.getNewBedrockEntityId();
 		AddEntityPacket addEntityPacket = new AddEntityPacket();
 		addEntityPacket.setIdentifier(identifier);
@@ -129,6 +142,73 @@ public class EntityManager
 
 		entityInstance.entityManager = this;
 		this.bedrockEntities.put(entityInstance.instanceId, entityInstance);
+	}
+
+	private void addBedrockPlayerEntity(@NotNull BedrockEntityInstance entityInstance, @NotNull UUID uuid, @NotNull String name)
+	{
+		entityInstance.instanceId = this.getNewBedrockEntityId();
+
+		PlayerListPacket.Entry playerListEntry = new PlayerListPacket.Entry(uuid);
+		playerListEntry.setEntityId(entityInstance.instanceId);
+		playerListEntry.setName(name);
+		playerListEntry.setXuid("");
+		playerListEntry.setPlatformChatId("");
+		playerListEntry.setSkin(createRemotePlayerSkin(uuid));
+		PlayerListPacket playerListPacket = new PlayerListPacket();
+		playerListPacket.setAction(PlayerListPacket.Action.ADD);
+		playerListPacket.getEntries().add(playerListEntry);
+		this.playerSession.sendBedrockPacket(playerListPacket);
+
+		AddPlayerPacket addPlayerPacket = new AddPlayerPacket();
+		addPlayerPacket.setUuid(uuid);
+		addPlayerPacket.setUsername(name);
+		addPlayerPacket.setUniqueEntityId(entityInstance.instanceId);
+		addPlayerPacket.setRuntimeEntityId(entityInstance.instanceId);
+		addPlayerPacket.setPlatformChatId("");
+		addPlayerPacket.setPosition(entityInstance.getPos().add(0.0f, RemotePlayerJavaEntityInstance.EYE_HEIGHT, 0.0f));
+		addPlayerPacket.setMotion(entityInstance.getVelocity());
+		addPlayerPacket.setRotation(Vector3f.from(entityInstance.getPitch(), entityInstance.getYaw(), entityInstance.getHeadYaw()));
+		addPlayerPacket.setHand(entityInstance.getHandMain());
+		addPlayerPacket.setDeviceId("");
+		HashMap<EntityDataType<?>, ?> bedrockEntityData = new HashMap<>();
+		entityInstance.getEntityData(bedrockEntityData);
+		addPlayerPacket.getMetadata().putAll(bedrockEntityData);
+		EnumSet<EntityFlag> bedrockEntityFlags = EnumSet.noneOf(EntityFlag.class);
+		entityInstance.getEntityFlags(bedrockEntityFlags);
+		addPlayerPacket.getMetadata().putFlags(bedrockEntityFlags);
+		this.playerSession.sendBedrockPacket(addPlayerPacket);
+		LogManager.getLogger().info("Added Bedrock player entity with ID {} for {}", entityInstance.instanceId, name);
+
+		entityInstance.entityManager = this;
+		this.bedrockEntities.put(entityInstance.instanceId, entityInstance);
+	}
+
+	@NotNull
+	public static SerializedSkin createRemotePlayerSkin(@NotNull UUID uuid)
+	{
+		byte[] pixels = new byte[64 * 64 * 4];
+		int rgb = uuid.hashCode() | 0x00404040;
+		for (int i = 0; i < pixels.length; i += 4)
+		{
+			pixels[i] = (byte) (rgb >> 16);
+			pixels[i + 1] = (byte) (rgb >> 8);
+			pixels[i + 2] = (byte) rgb;
+			pixels[i + 3] = (byte) 0xff;
+		}
+		return SerializedSkin.builder()
+				.skinId("remote_player_" + uuid)
+				.skinResourcePatch("{\"geometry\":{\"default\":\"geometry.humanoid.custom\"}}")
+				.skinData(ImageData.of(64, 64, pixels))
+				.animations(new LinkedList<>())
+				.capeData(ImageData.EMPTY)
+				.geometryData("")
+				.animationData("")
+				.premium(false)
+				.persona(false)
+				.capeOnClassic(false)
+				.capeId("")
+				.fullSkinId("remote_player_" + uuid)
+				.build();
 	}
 
 	public void addBedrockItemEntity(@NotNull BedrockEntityInstance entityInstance, @NotNull ItemData item)
@@ -194,6 +274,13 @@ public class EntityManager
 		RemoveEntityPacket removeEntityPacket = new RemoveEntityPacket();
 		removeEntityPacket.setUniqueEntityId(entityInstance.instanceId);
 		this.playerSession.sendBedrockPacket(removeEntityPacket);
+		if (entityInstance instanceof RemotePlayerBedrockEntityInstance)
+		{
+			PlayerListPacket playerListPacket = new PlayerListPacket();
+			playerListPacket.setAction(PlayerListPacket.Action.REMOVE);
+			playerListPacket.getEntries().add(new PlayerListPacket.Entry(((RemotePlayerBedrockEntityInstance) entityInstance).getUuid()));
+			this.playerSession.sendBedrockPacket(playerListPacket);
+		}
 		LogManager.getLogger().trace("Removed Bedrock entity with ID {}", entityInstance.instanceId);
 	}
 
