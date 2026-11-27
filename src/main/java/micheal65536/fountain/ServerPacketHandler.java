@@ -11,6 +11,8 @@ import com.github.steveice10.mc.protocol.packet.configuration.clientbound.Client
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundChangeDifficultyPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundDelimiterPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundLoginPacket;
+import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundPlayerInfoRemovePacket;
+import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundPlayerInfoUpdatePacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundAnimatePacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundDamageEventPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundEntityEventPacket;
@@ -316,6 +318,15 @@ public final class ServerPacketHandler extends SessionAdapter
 			else if (packet instanceof ClientboundTakeItemEntityPacket)
 			{
 				this.playerSession.onJavaEntityTaken((ClientboundTakeItemEntityPacket) packet);
+			}
+
+			else if (packet instanceof ClientboundPlayerInfoUpdatePacket)
+			{
+				this.playerSession.onJavaPlayerInfoUpdate(((ClientboundPlayerInfoUpdatePacket) packet).getActions(), ((ClientboundPlayerInfoUpdatePacket) packet).getEntries());
+			}
+			else if (packet instanceof ClientboundPlayerInfoRemovePacket)
+			{
+				this.playerSession.onJavaPlayerInfoRemove(((ClientboundPlayerInfoRemovePacket) packet).getProfileIds());
 			}
 
 			else if (packet instanceof ClientboundPingPacket)

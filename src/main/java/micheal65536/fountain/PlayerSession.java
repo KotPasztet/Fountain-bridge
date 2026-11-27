@@ -3,12 +3,15 @@ package micheal65536.fountain;
 import com.github.steveice10.mc.protocol.codec.MinecraftCodecHelper;
 import com.github.steveice10.mc.protocol.codec.MinecraftPacket;
 import com.github.steveice10.mc.protocol.data.game.ClientCommand;
+import com.github.steveice10.mc.protocol.data.game.PlayerListEntry;
+import com.github.steveice10.mc.protocol.data.game.PlayerListEntryAction;
 import com.github.steveice10.mc.protocol.data.game.entity.EntityEvent;
 import com.github.steveice10.mc.protocol.data.game.entity.attribute.Attribute;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.EntityMetadata;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.Equipment;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.ItemStack;
 import com.github.steveice10.mc.protocol.data.game.entity.object.Direction;
+import com.github.steveice10.mc.protocol.data.game.entity.type.EntityType;
 import com.github.steveice10.mc.protocol.data.game.entity.player.Animation;
 import com.github.steveice10.mc.protocol.data.game.entity.player.BlockBreakStage;
 import com.github.steveice10.mc.protocol.data.game.entity.player.GameMode;
@@ -115,6 +118,7 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -149,6 +153,8 @@ public final class PlayerSession
 	private final TcpClientSession java;
 	private final HashMap<Integer, String> javaBiomes = new HashMap<>();
 	private LocalPlayerJavaEntityInstance javaPlayerEntityInstance;
+	private final HashMap<UUID, String> remotePlayerNames = new HashMap<>();
+	private final HashMap<Integer, UUID> remotePlayerEntityIds = new HashMap<>();
 
 	private final PlayerConnectorPluginWrapper playerConnectorPluginWrapper;
 	private final Consumer<PlayerSession> disconnectCallback;
@@ -602,8 +608,64 @@ public final class PlayerSession
 		this.chunkManager.onJavaBlockEvent(clientboundBlockEventPacket);
 	}
 
+	public void onJavaPlayerInfoUpdate(@NotNull EnumSet<PlayerListEntryAction> actions, @NotNull PlayerListEntry[] entries)
+	{
+		if (!actions.contains(PlayerListEntryAction.ADD_PLAYER))
+		{
+			return;
+		}
+		for (PlayerListEntry entry : entries)
+		{
+			if (entry.getProfile() == null || entry.getProfile().getName() == null)
+			{
+				continue;
+			}
+			if (this.remotePlayerNames.put(entry.getProfileId(), entry.getProfile().getName()) == null)
+			{
+				LogManager.getLogger().info("Remote player seen: {} ({})", entry.getProfile().getName(), entry.getProfileId());
+			}
+		}
+	}
+
+	public void onJavaPlayerInfoRemove(@NotNull List<UUID> profileIds)
+	{
+		for (UUID profileId : profileIds)
+		{
+			String name = this.remotePlayerNames.get(profileId);
+			Integer[] entityIds = this.remotePlayerEntityIds.entrySet().stream().filter(entry -> entry.getValue().equals(profileId)).map(Map.Entry::getKey).toArray(Integer[]::new);
+			for (int entityId : entityIds)
+			{
+				this.onJavaEntityRemove(entityId);
+			}
+			this.remotePlayerNames.remove(profileId);
+			if (name != null && entityIds.length == 0)
+			{
+				LogManager.getLogger().info("Remote player removed: {} ({})", name, profileId);
+			}
+		}
+	}
+
+	private void onJavaRemotePlayerAdd(@NotNull ClientboundAddEntityCustomPacket clientboundAddEntityPacket)
+	{
+		UUID profileId = clientboundAddEntityPacket.getUuid();
+		String name = this.remotePlayerNames.get(profileId);
+		if (name == null)
+		{
+			LogManager.getLogger().warn("Remote player entity {} has no player info for {}", clientboundAddEntityPacket.getEntityId(), profileId);
+			name = "Player";
+		}
+		this.remotePlayerEntityIds.put(clientboundAddEntityPacket.getEntityId(), profileId);
+		LogManager.getLogger().info("Remote player added: {} ({}) entity {} at {}, {}, {}", name, profileId, clientboundAddEntityPacket.getEntityId(), clientboundAddEntityPacket.getX(), clientboundAddEntityPacket.getY(), clientboundAddEntityPacket.getZ());
+	}
+
 	public void onJavaEntityAdd(@NotNull ClientboundAddEntityCustomPacket clientboundAddEntityPacket)
 	{
+		if (clientboundAddEntityPacket.getType() == EntityType.PLAYER)
+		{
+			this.onJavaRemotePlayerAdd(clientboundAddEntityPacket);
+			return;
+		}
+
 		EntityManager.JavaEntityInstance entityInstance;
 		if (clientboundAddEntityPacket.getType() != null)
 		{
@@ -647,6 +709,11 @@ public final class PlayerSession
 		{
 			LogManager.getLogger().debug("Ignoring entity remove for local player entity");
 			return;
+		}
+		UUID remotePlayerId = this.remotePlayerEntityIds.remove(javaEntityInstanceId);
+		if (remotePlayerId != null)
+		{
+			LogManager.getLogger().info("Remote player removed: {} ({}) entity {}", this.remotePlayerNames.getOrDefault(remotePlayerId, "Player"), remotePlayerId, javaEntityInstanceId);
 		}
 		EntityManager.JavaEntityInstance entityInstance = this.entityManager.getJavaEntity(javaEntityInstanceId);
 		if (entityInstance != null)
