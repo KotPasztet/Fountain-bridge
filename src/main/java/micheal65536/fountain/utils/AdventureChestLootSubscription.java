@@ -26,15 +26,22 @@ public final class AdventureChestLootSubscription implements Closeable
 	private final String address;
 	private final String queueName;
 	private final Consumer<AdventureChestLoot> consumer;
+	private final Consumer<AdventureExperienceUpdate> experienceConsumer;
 	private final Thread thread;
 	private volatile boolean closed = false;
 	private volatile Socket socket = null;
 
 	public AdventureChestLootSubscription(@NotNull String address, @NotNull String instanceId, @NotNull Consumer<AdventureChestLoot> consumer)
 	{
+		this(address, instanceId, consumer, null);
+	}
+
+	public AdventureChestLootSubscription(@NotNull String address, @NotNull String instanceId, @NotNull Consumer<AdventureChestLoot> consumer, @Nullable Consumer<AdventureExperienceUpdate> experienceConsumer)
+	{
 		this.address = address;
 		this.queueName = "buildplate_" + instanceId;
 		this.consumer = consumer;
+		this.experienceConsumer = experienceConsumer;
 		this.thread = new Thread(this::run, "Adventure chest loot " + instanceId);
 		this.thread.setDaemon(true);
 		this.thread.start();
@@ -111,6 +118,20 @@ public final class AdventureChestLootSubscription implements Closeable
 			if (line.equals("1 ERR"))
 			{
 				throw new IOException("The event bus ended the subscription");
+			}
+
+			AdventureExperienceUpdate update = this.experienceConsumer == null ? null : AdventureExperienceUpdate.parseBusLine(line);
+			if (update != null)
+			{
+				try
+				{
+					this.experienceConsumer.accept(update);
+				}
+				catch (RuntimeException exception)
+				{
+					LogManager.getLogger().warn("Could not use adventure experience", exception);
+				}
+				continue;
 			}
 
 			AdventureChestLoot loot = AdventureChestLoot.parseBusLine(line);

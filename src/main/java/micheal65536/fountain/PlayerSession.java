@@ -104,6 +104,7 @@ import micheal65536.fountain.registry.EarthItemCatalog;
 import micheal65536.fountain.registry.JavaItems;
 import micheal65536.fountain.utils.AdventureChestLoot;
 import micheal65536.fountain.utils.AdventureChestLootSubscription;
+import micheal65536.fountain.utils.AdventureExperienceUpdate;
 import micheal65536.fountain.utils.ChunkManager;
 import micheal65536.fountain.utils.EffectManager;
 import micheal65536.fountain.utils.EntityManager;
@@ -165,6 +166,7 @@ public final class PlayerSession
 	private boolean disconnectIdSent = false;
 	private int adventureChestRarity = 6;
 	private int adventureExperience;
+	private String adventureInstanceId;
 	private volatile Vector3i lastBrokenBlock;
 	private Map<String, Integer> adventureChestLoot;
 	private Closeable adventureChestLootSubscription;
@@ -1237,15 +1239,35 @@ public final class PlayerSession
 			{
 				this.onAdventureChestLoot(loot);
 			}
+		}, update ->
+		{
+			if (AdventureChestLoot.samePlayer(update.playerId, playerId))
+			{
+				this.onAdventureExperience(update);
+			}
 		});
 	}
 
-	public synchronized void addAdventureExperience(int experiencePoints)
+	public void onAdventureExperience(@NotNull AdventureExperienceUpdate update)
 	{
-		if (experiencePoints > 0)
+		int gained = this.raiseAdventureExperience(update.instanceId, update.total);
+		LogManager.getLogger().info("Adventure experience +{} (total {}, instance {}, new here {})", update.amount, update.total, update.instanceId, gained);
+	}
+
+	private synchronized int raiseAdventureExperience(@NotNull String instanceId, int total)
+	{
+		if (!instanceId.equals(this.adventureInstanceId))
 		{
-			this.adventureExperience += experiencePoints;
+			this.adventureInstanceId = instanceId;
+			this.adventureExperience = 0;
 		}
+		if (total <= this.adventureExperience)
+		{
+			return 0;
+		}
+		int gained = total - this.adventureExperience;
+		this.adventureExperience = total;
+		return gained;
 	}
 
 	public void onAdventureChestLoot(@NotNull AdventureChestLoot loot)
