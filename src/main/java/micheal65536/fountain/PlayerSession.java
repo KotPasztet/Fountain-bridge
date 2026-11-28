@@ -164,6 +164,7 @@ public final class PlayerSession
 	private boolean disconnecting = false;
 	private boolean disconnectIdSent = false;
 	private int adventureChestRarity = 6;
+	private int adventureExperience;
 	private volatile Vector3i lastBrokenBlock;
 	private Map<String, Integer> adventureChestLoot;
 	private Closeable adventureChestLootSubscription;
@@ -393,8 +394,14 @@ public final class PlayerSession
 	{
 		GenoaDisconnectIdPacket genoaDisconnectIdPacket = new GenoaDisconnectIdPacket();
 		this.inventoryManager.getCollectedItems().forEach((uuid, count) -> genoaDisconnectIdPacket.getKilledMobs().add(new GenoaDisconnectItem1(2, count, UUID.fromString(uuid))));
+		int adventureXp;
 		synchronized (this)
 		{
+			adventureXp = this.adventureExperience;
+			if (adventureXp >= 1)
+			{
+				genoaDisconnectIdPacket.getKilledMobs().add(new GenoaDisconnectItem1(1, adventureXp, new UUID(0L, 0L)));
+			}
 			if (this.adventureChestLoot != null)
 			{
 				this.adventureChestLoot.forEach((uuid, count) -> genoaDisconnectIdPacket.getDisconnectItems3().add(new GenoaDisconnectItem3(UUID.fromString(uuid), count)));
@@ -402,7 +409,7 @@ public final class PlayerSession
 		}
 		genoaDisconnectIdPacket.setSInt1(this.adventureChestRarity);
 		genoaDisconnectIdPacket.setHasDied(hasDied);
-		LogManager.getLogger().info("End screen: collected {}, chest rarity {} with {}, died {}", genoaDisconnectIdPacket.getKilledMobs().size(), this.adventureChestRarity, genoaDisconnectIdPacket.getDisconnectItems3(), hasDied);
+		LogManager.getLogger().info("End screen: collected {}, xp {}, chest rarity {} with {}, died {}", this.inventoryManager.getCollectedItems().size(), adventureXp, this.adventureChestRarity, genoaDisconnectIdPacket.getDisconnectItems3(), hasDied);
 		this.sendBedrockPacketImmediately(genoaDisconnectIdPacket);
 		this.disconnectIdSent = true;
 	}
@@ -1231,6 +1238,14 @@ public final class PlayerSession
 				this.onAdventureChestLoot(loot);
 			}
 		});
+	}
+
+	public synchronized void addAdventureExperience(int experiencePoints)
+	{
+		if (experiencePoints > 0)
+		{
+			this.adventureExperience += experiencePoints;
+		}
 	}
 
 	public void onAdventureChestLoot(@NotNull AdventureChestLoot loot)
