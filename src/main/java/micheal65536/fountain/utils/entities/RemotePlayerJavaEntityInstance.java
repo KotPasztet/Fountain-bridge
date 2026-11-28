@@ -6,7 +6,6 @@ import java.util.UUID;
 
 public final class RemotePlayerJavaEntityInstance extends BaseJavaEntityInstanceWithSingleBedrockEntityInstance<RemotePlayerBedrockEntityInstance>
 {
-	// Bedrock positions players at eye height
 	public static final float EYE_HEIGHT = 1.62f;
 
 	public RemotePlayerJavaEntityInstance(@NotNull UUID uuid, @NotNull String name)

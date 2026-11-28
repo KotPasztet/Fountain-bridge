@@ -23,7 +23,7 @@ public class LoginUtils
 	{
 		if (!username.isBlank())
 		{
-			DISPLAY_NAMES.put(uuid, username);
+			DISPLAY_NAMES.put(uuid.toLowerCase(Locale.ROOT), username);
 		}
 	}
 
