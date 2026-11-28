@@ -28,6 +28,9 @@
       "place": "dig.wood",
       "step": "step.ladder"
     },
+    "lever": {
+      "click": "random.click"
+    },
     "note_block": {
       "basedrum": "note.bd",
       "bass": "note.bass",
