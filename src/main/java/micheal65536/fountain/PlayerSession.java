@@ -111,6 +111,7 @@ import micheal65536.fountain.utils.EntityTranslator;
 import micheal65536.fountain.utils.FabricRegistryManager;
 import micheal65536.fountain.utils.InventoryManager;
 import micheal65536.fountain.utils.ItemTranslator;
+import micheal65536.fountain.utils.LoginUtils;
 import micheal65536.fountain.utils.entities.ItemJavaEntityInstance;
 import micheal65536.fountain.utils.entities.LocalPlayerJavaEntityInstance;
 import micheal65536.fountain.utils.entities.RemotePlayerJavaEntityInstance;
@@ -655,6 +656,7 @@ public final class PlayerSession
 			LogManager.getLogger().warn("Remote player entity {} has no player info for {}", clientboundAddEntityPacket.getEntityId(), profileId);
 			name = "Player";
 		}
+		name = LoginUtils.getDisplayName(name);
 		this.remotePlayerEntityIds.put(clientboundAddEntityPacket.getEntityId(), profileId);
 		RemotePlayerJavaEntityInstance entityInstance = new RemotePlayerJavaEntityInstance(profileId, name);
 		entityInstance.setInitialPosition(

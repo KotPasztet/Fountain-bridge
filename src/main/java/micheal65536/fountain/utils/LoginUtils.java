@@ -12,9 +12,27 @@ import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class LoginUtils
 {
+	private static final Map<String, String> DISPLAY_NAMES = new ConcurrentHashMap<>();
+
+	public static void rememberDisplayName(@NotNull String uuid, @NotNull String username)
+	{
+		if (!username.isBlank())
+		{
+			DISPLAY_NAMES.put(uuid, username);
+		}
+	}
+
+	@NotNull
+	public static String getDisplayName(@NotNull String profileName)
+	{
+		return DISPLAY_NAMES.getOrDefault(profileName.toLowerCase(Locale.ROOT), profileName);
+	}
+
 	@Nullable
 	public static LoginInfo getLoginInfo(@NotNull LoginPacket loginPacket)
 	{
