@@ -89,6 +89,7 @@ import org.cloudburstmc.protocol.bedrock.packet.PlayStatusPacket;
 import org.cloudburstmc.protocol.bedrock.packet.SetDifficultyPacket;
 import org.cloudburstmc.protocol.bedrock.packet.SetPlayerGameTypePacket;
 import org.cloudburstmc.protocol.bedrock.packet.SetTimePacket;
+import org.cloudburstmc.protocol.bedrock.packet.SpawnExperienceOrbPacket;
 import org.cloudburstmc.protocol.bedrock.packet.StartGamePacket;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -1252,6 +1253,23 @@ public final class PlayerSession
 	{
 		int gained = this.raiseAdventureExperience(update.instanceId, update.total);
 		LogManager.getLogger().info("Adventure experience +{} (total {}, instance {}, new here {})", update.amount, update.total, update.instanceId, gained);
+		if (gained > 0 && update.amount > 0)
+		{
+			this.sendAdventureExperienceSignal(Math.min(gained, update.amount));
+		}
+	}
+
+	private void sendAdventureExperienceSignal(int amount)
+	{
+		LocalPlayerJavaEntityInstance playerEntity = this.javaPlayerEntityInstance;
+		if (playerEntity == null)
+		{
+			return;
+		}
+		SpawnExperienceOrbPacket spawnExperienceOrbPacket = new SpawnExperienceOrbPacket();
+		spawnExperienceOrbPacket.setPosition(playerEntity.getPos());
+		spawnExperienceOrbPacket.setAmount(amount);
+		this.sendBedrockPacket(spawnExperienceOrbPacket);
 	}
 
 	private synchronized int raiseAdventureExperience(@NotNull String instanceId, int total)
