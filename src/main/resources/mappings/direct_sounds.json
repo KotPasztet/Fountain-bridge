@@ -31,6 +31,10 @@
     "lever": {
       "click": "random.click"
     },
+    "piston": {
+      "contract": "tile.piston.in",
+      "extend": "tile.piston.out"
+    },
     "note_block": {
       "basedrum": "note.bd",
       "bass": "note.bass",
