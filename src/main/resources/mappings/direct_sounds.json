@@ -4,10 +4,10 @@
       "use": "block.bell.hit"
     },
     "glass": {
-      "break": "dig.glass",
+      "break": "random.glass",
       "fall": "fall.stone",
       "hit": "hit.stone",
-      "place": "dig.stone",
+      "place": "dig.glass",
       "step": "step.stone"
     },
     "grass": {
