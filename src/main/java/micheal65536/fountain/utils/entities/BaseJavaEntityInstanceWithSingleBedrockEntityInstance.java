@@ -32,6 +32,12 @@ public class BaseJavaEntityInstanceWithSingleBedrockEntityInstance<T extends Bas
 		});
 	}
 
+	@NotNull
+	public final String getBedrockEntityIdentifier()
+	{
+		return this.bedrockEntityIdentifier;
+	}
+
 	@Override
 	protected void onAdded()
 	{
