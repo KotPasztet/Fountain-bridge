@@ -16,11 +16,14 @@ public class BaseJavaEntityInstanceWithSingleBedrockEntityInstance<T extends Bas
 	@NotNull
 	private final String bedrockEntityIdentifier;
 	@NotNull
+	private String entityIdentifier;
+	@NotNull
 	protected final T bedrockEntityInstance;
 
 	public BaseJavaEntityInstanceWithSingleBedrockEntityInstance(@NotNull String bedrockEntityIdentifier, @NotNull T bedrockEntityInstance)
 	{
 		this.bedrockEntityIdentifier = bedrockEntityIdentifier;
+		this.entityIdentifier = bedrockEntityIdentifier;
 		this.bedrockEntityInstance = bedrockEntityInstance;
 		this.bedrockEntityInstance.setAttackCallback(bedrockEntityInstance1 ->
 		{
@@ -36,6 +39,17 @@ public class BaseJavaEntityInstanceWithSingleBedrockEntityInstance<T extends Bas
 	public final String getBedrockEntityIdentifier()
 	{
 		return this.bedrockEntityIdentifier;
+	}
+
+	@NotNull
+	public final String getEntityIdentifier()
+	{
+		return this.entityIdentifier;
+	}
+
+	public final void setEntityIdentifier(@NotNull String entityIdentifier)
+	{
+		this.entityIdentifier = entityIdentifier;
 	}
 
 	@Override

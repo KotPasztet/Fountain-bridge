@@ -918,21 +918,21 @@ public final class PlayerSession
 			}
 			if (entityEvent == EntityEvent.LIVING_DEATH && entityInstance instanceof LivingJavaEntityInstance<?>)
 			{
-				this.onMobDied(javaEntityInstanceId, ((LivingJavaEntityInstance<?>) entityInstance).getBedrockEntityIdentifier());
+				this.onMobDied(javaEntityInstanceId, ((LivingJavaEntityInstance<?>) entityInstance).getEntityIdentifier());
 			}
 		}
 	}
 
-	private void onMobDied(int javaEntityInstanceId, @NotNull String bedrockEntityIdentifier)
+	private void onMobDied(int javaEntityInstanceId, @NotNull String entityIdentifier)
 	{
-		int rid = EarthEntitiesRegistry.getRid(bedrockEntityIdentifier);
+		int rid = EarthEntitiesRegistry.getRid(entityIdentifier);
 		String catalogId = rid >= 0 ? EarthItemCatalog.getUUID("minecraft:spawn_egg", rid) : null;
 		if (catalogId == null)
 		{
-			LogManager.getLogger().debug("No catalog item for killed mob {}", bedrockEntityIdentifier);
+			LogManager.getLogger().debug("No catalog item for killed mob {}", entityIdentifier);
 			return;
 		}
-		this.sendGameplayEvent(GenoaEvents.mobKilled(this.playerConnectorPluginWrapper.getPlayerId(), catalogId, GenoaEvents.DAMAGE_CAUSE_NONE), "mob killed " + bedrockEntityIdentifier + " " + catalogId + " entity " + javaEntityInstanceId);
+		this.sendGameplayEvent(GenoaEvents.mobKilled(this.playerConnectorPluginWrapper.getPlayerId(), catalogId, GenoaEvents.DAMAGE_CAUSE_NONE), "mob killed " + entityIdentifier + " " + catalogId + " entity " + javaEntityInstanceId);
 	}
 
 	private void onPlayerFinishedUsingItem()

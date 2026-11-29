@@ -70,6 +70,9 @@ public class EntityTranslator
 			case SKELETON -> new MobJavaEntityInstance<>("minecraft:skeleton", new MobBedrockEntityInstance());
 			case SPIDER -> new SpiderJavaEntityInstance<>("minecraft:spider", new SpiderBedrockEntityInstance());
 			case WITCH -> new MobJavaEntityInstance<>("minecraft:witch", new MobBedrockEntityInstance());
+			case HUSK -> shownAs("minecraft:husk", new ZombieJavaEntityInstance<>("minecraft:zombie", new ZombieBedrockEntityInstance()));
+			case STRAY -> shownAs("minecraft:stray", new MobJavaEntityInstance<>("minecraft:skeleton", new MobBedrockEntityInstance()));
+			case CAVE_SPIDER -> shownAs("minecraft:cave_spider", new SpiderJavaEntityInstance<>("minecraft:spider", new SpiderBedrockEntityInstance()));
 			case ZOMBIE -> new ZombieJavaEntityInstance<>("minecraft:zombie", new ZombieBedrockEntityInstance());
 
 			case MINECART -> new MinecartJavaEntityInstance<>("minecraft:minecart", new MinecartBedrockEntityInstance());
@@ -109,6 +112,13 @@ public class EntityTranslator
 
 			default -> null;
 		};
+	}
+
+	@NotNull
+	private static <T extends BaseJavaEntityInstanceWithSingleBedrockEntityInstance<?>> T shownAs(@NotNull String entityIdentifier, @NotNull T entityInstance)
+	{
+		entityInstance.setEntityIdentifier(entityIdentifier);
+		return entityInstance;
 	}
 
 	@Nullable
