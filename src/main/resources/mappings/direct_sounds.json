@@ -199,6 +199,11 @@
       "squirt": "ink_squirt"
     },
     "tropical_fish": {},
+    "witch": {
+      "ambient": "ambient",
+      "drink": "drink",
+      "throw": "throw"
+    },
     "zombie": {
       "destroy_egg": "fall.egg"
     }
