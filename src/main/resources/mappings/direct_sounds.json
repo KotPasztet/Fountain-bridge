@@ -127,6 +127,7 @@
       "burp": "random.burp",
       "death": "game.player.die",
       "hurt": "game.player.hurt",
+      "levelup": "random.levelup",
       "splash": "random.splash",
       "splash_high_speed": "random.splash",
       "swim": "random.swim"
