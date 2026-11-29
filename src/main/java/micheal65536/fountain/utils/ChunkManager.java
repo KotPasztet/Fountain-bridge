@@ -387,6 +387,7 @@ public class ChunkManager
 			{
 				this.playerSession.onAdventureChestBlockRemoved(previousName.substring("minecraft:adventure_chest_".length()), position);
 			}
+			this.playerSession.onBlockChangeHandled(position, chunk.getBlock(blockX, blockY, blockZ, 0));
 		}
 
 		if (chunk.setBlock(blockX, blockY, blockZ, 1, bedrockMapping != null && bedrockMapping.waterlogged ? BedrockBlocks.WATER : BedrockBlocks.AIR))

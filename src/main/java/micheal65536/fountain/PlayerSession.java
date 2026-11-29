@@ -940,7 +940,7 @@ public final class PlayerSession
 		GenoaEventFlatbufferPacket genoaEventFlatbufferPacket = new GenoaEventFlatbufferPacket();
 		genoaEventFlatbufferPacket.setByteArr(event);
 		this.sendBedrockPacket(genoaEventFlatbufferPacket);
-		LogManager.getLogger().info("Gameplay event: {}", description);
+		LogManager.getLogger().debug("Gameplay event: {}", description);
 	}
 
 	public void onJavaEntityAnimation(int javaEntityInstanceId, @NotNull Animation animation)
@@ -1053,6 +1053,14 @@ public final class PlayerSession
 		if (previousBedrockBlockId != BedrockBlocks.AIR && bedrockBlockId == BedrockBlocks.AIR && position.equals(this.lastBrokenBlock))
 		{
 			this.onPlayerDestroyedBlock(previousBedrockBlockId);
+		}
+	}
+
+	public void onBlockChangeHandled(@NotNull Vector3i position, int bedrockBlockId)
+	{
+		if (bedrockBlockId == BedrockBlocks.AIR && position.equals(this.lastBrokenBlock))
+		{
+			this.lastBrokenBlock = null;
 		}
 	}
 
