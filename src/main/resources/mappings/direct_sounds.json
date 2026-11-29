@@ -1,5 +1,8 @@
 {
   "block": {
+    "bell": {
+      "use": "block.bell.hit"
+    },
     "glass": {
       "break": "dig.glass",
       "fall": "fall.stone",
@@ -134,6 +137,10 @@
     },
     "fish": {
       "swim": "step"
+    },
+    "arrow": {
+      "hit": "random.bowhit",
+      "shoot": "random.bow"
     },
     "chicken": {
       "death": "hurt",
