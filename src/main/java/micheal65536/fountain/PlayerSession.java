@@ -75,6 +75,7 @@ import org.cloudburstmc.protocol.bedrock.packet.GenoaBlockDestroyPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaItemAwardedNotificationPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaDisconnectIdPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaDisconnectStartPacket;
+import org.cloudburstmc.protocol.bedrock.packet.GenoaEventFlatbufferPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaGameplaySettingsPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaInventoryDataPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaItemParticlePacket;
@@ -95,6 +96,7 @@ import micheal65536.fountain.connector.plugin.ConnectorPlugin;
 import micheal65536.fountain.connector.plugin.DisconnectResponse;
 import micheal65536.fountain.connector.plugin.ResourceLocation;
 import micheal65536.fountain.registry.BedrockBlocks;
+import micheal65536.fountain.registry.BlockCatalog;
 import micheal65536.fountain.registry.BlockBreakingHealth;
 import micheal65536.fountain.registry.EarthEntitiesRegistry;
 import micheal65536.fountain.registry.EarthItemCatalog;
@@ -106,9 +108,11 @@ import micheal65536.fountain.utils.EffectManager;
 import micheal65536.fountain.utils.EntityManager;
 import micheal65536.fountain.utils.EntityTranslator;
 import micheal65536.fountain.utils.FabricRegistryManager;
+import micheal65536.fountain.utils.GenoaEvents;
 import micheal65536.fountain.utils.InventoryManager;
 import micheal65536.fountain.utils.ItemTranslator;
 import micheal65536.fountain.utils.entities.ItemJavaEntityInstance;
+import micheal65536.fountain.utils.entities.LivingJavaEntityInstance;
 import micheal65536.fountain.utils.entities.LocalPlayerJavaEntityInstance;
 
 import java.io.Closeable;
@@ -158,6 +162,7 @@ public final class PlayerSession
 	private final Set<Vector3i> damagedBlocks = ConcurrentHashMap.newKeySet();
 	private int adventureChestRarity = 6;
 	private volatile Vector3i lastBrokenBlock;
+	private volatile String usedItemUuid;
 	private Map<String, Integer> adventureChestLoot;
 	private Closeable adventureChestLootSubscription;
 
@@ -789,6 +794,11 @@ public final class PlayerSession
 			return;
 		}
 
+		if (javaEntityInstanceId == this.javaPlayerEntityInstance.getInstanceId() && entityEvent == EntityEvent.PLAYER_FINISH_USING_ITEM)
+		{
+			this.onPlayerFinishedUsingItem();
+		}
+
 		EntityManager.JavaEntityInstance entityInstance = this.entityManager.getJavaEntity(javaEntityInstanceId);
 		if (entityInstance != null)
 		{
@@ -796,7 +806,47 @@ public final class PlayerSession
 			{
 				LogManager.getLogger().debug("Entity event with type {} ignored by entity ID {}", entityEvent.name(), javaEntityInstanceId);
 			}
+			if (entityEvent == EntityEvent.LIVING_DEATH && entityInstance instanceof LivingJavaEntityInstance<?>)
+			{
+				this.onMobDied(((LivingJavaEntityInstance<?>) entityInstance).getBedrockEntityIdentifier());
+			}
 		}
+	}
+
+	private void onMobDied(@NotNull String bedrockEntityIdentifier)
+	{
+		int rid = EarthEntitiesRegistry.getRid(bedrockEntityIdentifier);
+		String catalogId = rid >= 0 ? EarthItemCatalog.getUUID("minecraft:spawn_egg", rid) : null;
+		if (catalogId == null)
+		{
+			LogManager.getLogger().debug("No catalog item for killed mob {}", bedrockEntityIdentifier);
+			return;
+		}
+		this.sendGameplayEvent(GenoaEvents.mobKilled(this.playerConnectorPluginWrapper.getPlayerId(), catalogId, GenoaEvents.DAMAGE_CAUSE_NONE), "mob killed " + bedrockEntityIdentifier + " " + catalogId);
+	}
+
+	private void onPlayerFinishedUsingItem()
+	{
+		String catalogId = this.usedItemUuid;
+		this.usedItemUuid = null;
+		if (catalogId == null)
+		{
+			catalogId = this.inventoryManager.getHotbarItemUuid(this.bedrockSelectedHotbarSlot);
+		}
+		if (catalogId == null)
+		{
+			LogManager.getLogger().warn("Player finished using an item but the hotbar slot {} is empty", this.bedrockSelectedHotbarSlot);
+			return;
+		}
+		this.sendGameplayEvent(GenoaEvents.itemConsumed(this.playerConnectorPluginWrapper.getPlayerId(), catalogId), "item consumed " + catalogId);
+	}
+
+	private void sendGameplayEvent(@NotNull byte[] event, @NotNull String description)
+	{
+		GenoaEventFlatbufferPacket genoaEventFlatbufferPacket = new GenoaEventFlatbufferPacket();
+		genoaEventFlatbufferPacket.setByteArr(event);
+		this.sendBedrockPacket(genoaEventFlatbufferPacket);
+		LogManager.getLogger().info("Gameplay event: {}", description);
 	}
 
 	public void onJavaEntityAnimation(int javaEntityInstanceId, @NotNull Animation animation)
@@ -906,6 +956,21 @@ public final class PlayerSession
 				this.damagedBlocks.remove(position);
 			}
 		}
+		if (previousBedrockBlockId != BedrockBlocks.AIR && bedrockBlockId == BedrockBlocks.AIR && position.equals(this.lastBrokenBlock))
+		{
+			this.onPlayerDestroyedBlock(previousBedrockBlockId);
+		}
+	}
+
+	private void onPlayerDestroyedBlock(int bedrockBlockId)
+	{
+		String catalogId = BlockCatalog.getCatalogId(bedrockBlockId);
+		if (catalogId == null)
+		{
+			LogManager.getLogger().debug("No catalog item for destroyed block {}", BedrockBlocks.getName(bedrockBlockId));
+			return;
+		}
+		this.sendGameplayEvent(GenoaEvents.blockDestroyed(this.playerConnectorPluginWrapper.getPlayerId(), catalogId), "block destroyed " + BedrockBlocks.getName(bedrockBlockId) + " " + catalogId);
 	}
 
 	private void sendBlockDamage(@NotNull Vector3i position, int bedrockBlockId, float damage)
@@ -994,6 +1059,10 @@ public final class PlayerSession
 	{
 		if (packet.getTransactionType() == InventoryTransactionType.ITEM_USE)
 		{
+			if (packet.getActionType() == 0 || packet.getActionType() == 1)
+			{
+				this.usedItemUuid = this.inventoryManager.getHotbarItemUuid(this.bedrockSelectedHotbarSlot);
+			}
 			if (packet.getActionType() == 0) // place/use item on block
 			{
 				ServerboundUseItemOnPacket serverboundUseItemOnPacket = new ServerboundUseItemOnPacket(packet.getBlockPosition(), Direction.VALUES[packet.getBlockFace()], Hand.MAIN_HAND, packet.getClickPosition().getX(), packet.getClickPosition().getY(), packet.getClickPosition().getZ(), false, 0);

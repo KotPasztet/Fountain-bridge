@@ -37,6 +37,18 @@ public class EarthEntitiesRegistry
 		return entities.toArray(EntityInfo[]::new);
 	}
 
+	public static int getRid(@NotNull String id)
+	{
+		for (EntityInfo entityInfo : entities)
+		{
+			if (entityInfo.id.equals(id))
+			{
+				return entityInfo.rid;
+			}
+		}
+		return -1;
+	}
+
 	public static final class EntityInfo
 	{
 		@NotNull
