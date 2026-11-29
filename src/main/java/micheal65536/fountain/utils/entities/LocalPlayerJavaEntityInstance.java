@@ -66,10 +66,28 @@ public final class LocalPlayerJavaEntityInstance extends EntityManager.JavaEntit
 	protected void afterMetadataBatchChange()
 	{
 		this.bedrockEntityInstance.sendData();
+		this.updateDead(true);
+	}
 
-		if (this.health == 0.0f)
+	public void setHealth(float health)
+	{
+		this.health = health;
+		this.bedrockEntityInstance.sendData();
+		this.updateDead(false);
+	}
+
+	public void killed()
+	{
+		this.health = 0.0f;
+		this.bedrockEntityInstance.sendData();
+		this.updateDead(true);
+	}
+
+	private void updateDead(boolean report)
+	{
+		if (this.health <= 0.0f)
 		{
-			if (!this.dead)
+			if (report && !this.dead)
 			{
 				this.dead = true;
 				this.playerDeadCallback.onPlayerDead();

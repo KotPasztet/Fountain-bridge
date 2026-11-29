@@ -870,6 +870,22 @@ public final class PlayerSession
 		}
 	}
 
+	public void onJavaPlayerHealth(float health)
+	{
+		this.javaPlayerEntityInstance.setHealth(health);
+	}
+
+	public void onJavaPlayerKilled(int javaEntityInstanceId)
+	{
+		if (javaEntityInstanceId != this.javaPlayerEntityInstance.getInstanceId())
+		{
+			LogManager.getLogger().warn("Server sent player killed for entity ID {} that is not the local player", javaEntityInstanceId);
+			return;
+		}
+		LogManager.getLogger().info("Local player was killed");
+		this.javaPlayerEntityInstance.killed();
+	}
+
 	public void onJavaEntityHurt(int javaEntityInstanceId)
 	{
 		EntityManager.JavaEntityInstance entityInstance = this.entityManager.getJavaEntity(javaEntityInstanceId);
@@ -1143,6 +1159,7 @@ public final class PlayerSession
 			LogManager.getLogger().error("Connector plugin threw exception when handling player dead", exception);
 			respawn = false;
 		}
+		LogManager.getLogger().info("Player dead, respawn {}", respawn);
 
 		if (respawn)
 		{

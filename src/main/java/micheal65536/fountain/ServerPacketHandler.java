@@ -29,8 +29,10 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.Client
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundTeleportEntityPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundUpdateAttributesPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.player.ClientboundBlockChangedAckPacket;
+import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.player.ClientboundPlayerCombatKillPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.player.ClientboundPlayerPositionPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.player.ClientboundSetCarriedItemPacket;
+import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.player.ClientboundSetHealthPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.spawn.ClientboundAddEntityPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetContentPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetSlotPacket;
@@ -318,6 +320,14 @@ public final class ServerPacketHandler extends SessionAdapter
 			else if (packet instanceof ClientboundTakeItemEntityPacket)
 			{
 				this.playerSession.onJavaEntityTaken((ClientboundTakeItemEntityPacket) packet);
+			}
+			else if (packet instanceof ClientboundSetHealthPacket)
+			{
+				this.playerSession.onJavaPlayerHealth(((ClientboundSetHealthPacket) packet).getHealth());
+			}
+			else if (packet instanceof ClientboundPlayerCombatKillPacket)
+			{
+				this.playerSession.onJavaPlayerKilled(((ClientboundPlayerCombatKillPacket) packet).getPlayerId());
 			}
 
 			else if (packet instanceof ClientboundPlayerInfoUpdatePacket)
