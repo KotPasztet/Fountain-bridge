@@ -23,6 +23,7 @@ import org.cloudburstmc.protocol.bedrock.packet.BedrockPacketHandler;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaDisconnectIdPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaEventFlatbufferPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaItemAwardedNotificationPacket;
+import org.cloudburstmc.protocol.bedrock.packet.GenoaShareAnchorPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaUpdateBlockPacket;
 import org.cloudburstmc.protocol.bedrock.packet.LevelSoundEventPacket;
 import org.cloudburstmc.protocol.bedrock.packet.LoginPacket;
@@ -49,15 +50,19 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class SessionsManager
 {
 	private static final PacketCodec MINECRAFT_CODEC_WITH_CUSTOM_ENTITY_SUPPORT = createCustomCodec();
+	private static final boolean RELAY_SHARE_ANCHOR = "1".equals(System.getenv("FOUNTAIN_RELAY_SHARE_ANCHOR"));
 	private static final BedrockCodec BEDROCK_CODEC = Bedrock_v425_Genoa.CODEC.toBuilder()
 			.deregisterPacket(OnScreenTextureAnimationPacket.class)
 			.deregisterPacket(MapCreateLockedCopyPacket.class)
@@ -78,6 +83,7 @@ public class SessionsManager
 	private boolean acceptNewConnection = true;
 	private final HashSet<LoginBedrockPacketHandler> pendingSessions = new HashSet<>();
 	private final HashSet<ActiveSession> activeSessions = new HashSet<>();
+	private final Set<ActiveSession> relaySessions = ConcurrentHashMap.newKeySet();
 	private final HashSet<ClosedSessionBedrockPacketHandler> closedSessions = new HashSet<>();
 
 	// V2 dimension/instance routing
@@ -253,10 +259,12 @@ public class SessionsManager
 		{
 			playerSession.followAdventureChestLoot(this.eventBusAddress, resolvedInstanceId, loginInfo.uuid);
 		}
-		this.activeSessions.add(new ActiveSession(loginInfo.uuid, resolvedInstanceId, playerSession, loginBedrockPacketHandler.bedrockServerSession));
+		ActiveSession newActiveSession = new ActiveSession(loginInfo.uuid, resolvedInstanceId, playerSession, loginBedrockPacketHandler.bedrockServerSession);
+		this.activeSessions.add(newActiveSession);
+		this.relaySessions.add(newActiveSession);
 
 		playerSession.mutex.lock();
-		loginBedrockPacketHandler.bedrockServerSession.setPacketHandler(new ClientPacketHandler(playerSession));
+		loginBedrockPacketHandler.bedrockServerSession.setPacketHandler(new ClientPacketHandler(playerSession, RELAY_SHARE_ANCHOR ? this::relayShareAnchor : null));
 		tcpClientSession.addListener(new ServerPacketHandler(playerSession));
 		tcpClientSession.connect(true);
 		playerSession.mutex.unlock();
@@ -271,6 +279,7 @@ public class SessionsManager
 		if (activeSession != null)
 		{
 			this.activeSessions.remove(activeSession);
+			this.relaySessions.remove(activeSession);
 
 			if (activeSession.bedrockServerSession.isConnected())
 			{
@@ -476,12 +485,35 @@ public class SessionsManager
 		}
 	}
 
+	private void relayShareAnchor(@NotNull PlayerSession from, @NotNull GenoaShareAnchorPacket packet)
+	{
+		ActiveSession sender = this.relaySessions.stream().filter(activeSession -> activeSession.playerSession == from).findAny().orElse(null);
+		if (sender == null)
+		{
+			return;
+		}
+		int recipients = 0;
+		for (ActiveSession activeSession : this.relaySessions)
+		{
+			if (activeSession != sender && activeSession.playerSession.seesRemotePlayer(sender.uuid))
+			{
+				activeSession.playerSession.sendBedrockPacket(packet);
+				recipients++;
+			}
+		}
+		if (sender.shareAnchorPackets.getAndIncrement() % 40 == 0)
+		{
+			LogManager.getLogger().info("Share anchor from {} relayed to {} player(s): bottomLeft {} bottomRight {} topLeft {} topRight {}", sender.uuid, recipients, packet.getBottomLeft(), packet.getBottomRight(), packet.getTopLeft(), packet.getTopRight());
+		}
+	}
+
 	private class ActiveSession
 	{
 		private final String uuid;
 		private final String instanceId;
 		private final PlayerSession playerSession;
 		private final BedrockServerSession bedrockServerSession;
+		private final AtomicInteger shareAnchorPackets = new AtomicInteger();
 
 		public ActiveSession(String uuid, String instanceId, PlayerSession playerSession, BedrockServerSession bedrockServerSession)
 		{

@@ -130,12 +130,14 @@ import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 public final class PlayerSession
 {
@@ -163,6 +165,7 @@ public final class PlayerSession
 	private LocalPlayerJavaEntityInstance javaPlayerEntityInstance;
 	private final HashMap<UUID, String> remotePlayerNames = new HashMap<>();
 	private final HashMap<Integer, UUID> remotePlayerEntityIds = new HashMap<>();
+	private volatile Set<String> visibleRemotePlayers = Set.of();
 
 	private final PlayerConnectorPluginWrapper playerConnectorPluginWrapper;
 	private final Consumer<PlayerSession> disconnectCallback;
@@ -677,6 +680,7 @@ public final class PlayerSession
 		}
 		name = LoginUtils.getDisplayName(name);
 		this.remotePlayerEntityIds.put(clientboundAddEntityPacket.getEntityId(), profileId);
+		this.updateVisibleRemotePlayers();
 		RemotePlayerJavaEntityInstance entityInstance = new RemotePlayerJavaEntityInstance(profileId, name);
 		entityInstance.setInitialPosition(
 				Vector3f.from(clientboundAddEntityPacket.getX(), clientboundAddEntityPacket.getY(), clientboundAddEntityPacket.getZ()),
@@ -688,6 +692,16 @@ public final class PlayerSession
 		);
 		this.entityManager.registerJavaEntity(clientboundAddEntityPacket.getEntityId(), entityInstance);
 		LogManager.getLogger().info("Remote player added: {} ({}) entity {} at {}, {}, {}", name, profileId, clientboundAddEntityPacket.getEntityId(), clientboundAddEntityPacket.getX(), clientboundAddEntityPacket.getY(), clientboundAddEntityPacket.getZ());
+	}
+
+	private void updateVisibleRemotePlayers()
+	{
+		this.visibleRemotePlayers = this.remotePlayerEntityIds.values().stream().map(this.remotePlayerNames::get).filter(Objects::nonNull).collect(Collectors.toUnmodifiableSet());
+	}
+
+	public boolean seesRemotePlayer(@NotNull String name)
+	{
+		return this.visibleRemotePlayers.contains(name);
 	}
 
 	public void onJavaEntityAdd(@NotNull ClientboundAddEntityCustomPacket clientboundAddEntityPacket)
@@ -745,6 +759,7 @@ public final class PlayerSession
 		UUID remotePlayerId = this.remotePlayerEntityIds.remove(javaEntityInstanceId);
 		if (remotePlayerId != null)
 		{
+			this.updateVisibleRemotePlayers();
 			LogManager.getLogger().info("Remote player removed: {} ({}) entity {}", this.remotePlayerNames.getOrDefault(remotePlayerId, "Player"), remotePlayerId, javaEntityInstanceId);
 		}
 		EntityManager.JavaEntityInstance entityInstance = this.entityManager.getJavaEntity(javaEntityInstanceId);
