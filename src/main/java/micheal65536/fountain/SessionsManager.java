@@ -15,6 +15,7 @@ import com.github.steveice10.packetlib.packet.PacketProtocol;
 import com.github.steveice10.packetlib.tcp.TcpClientSession;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import org.apache.logging.log4j.LogManager;
+import org.cloudburstmc.math.vector.Vector4f;
 import org.cloudburstmc.protocol.bedrock.BedrockServerSession;
 import org.cloudburstmc.protocol.bedrock.codec.BedrockCodec;
 import org.cloudburstmc.protocol.bedrock.codec.v425_genoa.Bedrock_v425_Genoa;
@@ -23,8 +24,10 @@ import org.cloudburstmc.protocol.bedrock.packet.BedrockPacketHandler;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaDisconnectIdPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaEventFlatbufferPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaItemAwardedNotificationPacket;
+import org.cloudburstmc.protocol.bedrock.packet.GenoaNetworkTransformPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaShareAnchorPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaUpdateBlockPacket;
+import org.cloudburstmc.protocol.bedrock.packet.GenoaWorldManipulationPacket;
 import org.cloudburstmc.protocol.bedrock.packet.LevelSoundEventPacket;
 import org.cloudburstmc.protocol.bedrock.packet.LoginPacket;
 import org.cloudburstmc.protocol.bedrock.packet.MapCreateLockedCopyPacket;
@@ -46,6 +49,8 @@ import micheal65536.fountain.utils.LoginUtils;
 import micheal65536.fountain.utils.TolerantLevelSoundEventSerializer;
 
 import java.lang.reflect.Field;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -65,6 +70,7 @@ public class SessionsManager
 	private static final String RELAY_SHARE_ANCHOR_MODE = System.getenv("FOUNTAIN_RELAY_SHARE_ANCHOR");
 	private static final boolean RELAY_SHARE_ANCHOR = "1".equals(RELAY_SHARE_ANCHOR_MODE) || "all".equals(RELAY_SHARE_ANCHOR_MODE);
 	private static final boolean RELAY_SHARE_ANCHOR_TO_ALL = "all".equals(RELAY_SHARE_ANCHOR_MODE);
+	private static final DateTimeFormatter RELAY_LOG_TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
 	private static final BedrockCodec BEDROCK_CODEC = Bedrock_v425_Genoa.CODEC.toBuilder()
 			.deregisterPacket(OnScreenTextureAnimationPacket.class)
 			.deregisterPacket(MapCreateLockedCopyPacket.class)
@@ -503,16 +509,31 @@ public class SessionsManager
 				recipients++;
 			}
 		}
+		String time = LocalTime.now().format(RELAY_LOG_TIME_FORMAT);
 		if (packet instanceof GenoaShareAnchorPacket shareAnchorPacket)
 		{
-			if (sender.shareAnchorPackets.getAndIncrement() % 40 == 0)
+			int count = sender.shareAnchorPackets.getAndIncrement();
+			if (count % 40 == 0)
 			{
-				LogManager.getLogger().info("Share anchor from {} relayed to {} player(s): bottomLeft {} bottomRight {} topLeft {} topRight {}", sender.uuid, recipients, shareAnchorPacket.getBottomLeft(), shareAnchorPacket.getBottomRight(), shareAnchorPacket.getTopLeft(), shareAnchorPacket.getTopRight());
+				LogManager.getLogger().info("Relay 131 #{} at {} from {} to {} player(s): bottomLeft {} bottomRight {} topLeft {} topRight {}", count, time, sender.uuid, recipients, shareAnchorPacket.getBottomLeft(), shareAnchorPacket.getBottomRight(), shareAnchorPacket.getTopLeft(), shareAnchorPacket.getTopRight());
 			}
+		}
+		else if (packet instanceof GenoaNetworkTransformPacket networkTransformPacket)
+		{
+			int count = sender.networkTransformPackets.getAndIncrement();
+			if (count % 40 == 0)
+			{
+				Vector4f column3 = networkTransformPacket.getTopRight();
+				LogManager.getLogger().info("Relay 137 #{} at {} from {} to {} player(s): id {} translation ({}, {}, {})", count, time, sender.uuid, recipients, networkTransformPacket.getByte1(), column3.getW(), column3.getX(), column3.getY());
+			}
+		}
+		else if (packet instanceof GenoaWorldManipulationPacket worldManipulationPacket)
+		{
+			LogManager.getLogger().info("Relay 132 at {} from {} to {} player(s): type {}", time, sender.uuid, recipients, worldManipulationPacket.getIsWorldTicking());
 		}
 		else
 		{
-			LogManager.getLogger().info("{} from {} relayed to {} player(s)", packet.getClass().getSimpleName(), sender.uuid, recipients);
+			LogManager.getLogger().info("{} at {} from {} relayed to {} player(s)", packet.getClass().getSimpleName(), time, sender.uuid, recipients);
 		}
 	}
 
@@ -523,6 +544,7 @@ public class SessionsManager
 		private final PlayerSession playerSession;
 		private final BedrockServerSession bedrockServerSession;
 		private final AtomicInteger shareAnchorPackets = new AtomicInteger();
+		private final AtomicInteger networkTransformPackets = new AtomicInteger();
 
 		public ActiveSession(String uuid, String instanceId, PlayerSession playerSession, BedrockServerSession bedrockServerSession)
 		{

@@ -107,7 +107,11 @@ public final class ClientPacketHandler implements BedrockPacketHandler
 	@Override
 	public PacketSignal handle(GenoaNetworkTransformPacket packet)
 	{
-		// TODO: what does this do?
+		if (this.shareAnchorRelay == null)
+		{
+			return PacketSignal.HANDLED;
+		}
+		this.shareAnchorRelay.accept(this.playerSession, packet);
 		return PacketSignal.HANDLED;
 	}
 
