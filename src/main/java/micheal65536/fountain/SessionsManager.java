@@ -62,7 +62,9 @@ import java.util.concurrent.locks.ReentrantLock;
 public class SessionsManager
 {
 	private static final PacketCodec MINECRAFT_CODEC_WITH_CUSTOM_ENTITY_SUPPORT = createCustomCodec();
-	private static final boolean RELAY_SHARE_ANCHOR = "1".equals(System.getenv("FOUNTAIN_RELAY_SHARE_ANCHOR"));
+	private static final String RELAY_SHARE_ANCHOR_MODE = System.getenv("FOUNTAIN_RELAY_SHARE_ANCHOR");
+	private static final boolean RELAY_SHARE_ANCHOR = "1".equals(RELAY_SHARE_ANCHOR_MODE) || "all".equals(RELAY_SHARE_ANCHOR_MODE);
+	private static final boolean RELAY_SHARE_ANCHOR_TO_ALL = "all".equals(RELAY_SHARE_ANCHOR_MODE);
 	private static final BedrockCodec BEDROCK_CODEC = Bedrock_v425_Genoa.CODEC.toBuilder()
 			.deregisterPacket(OnScreenTextureAnimationPacket.class)
 			.deregisterPacket(MapCreateLockedCopyPacket.class)
@@ -485,7 +487,7 @@ public class SessionsManager
 		}
 	}
 
-	private void relayShareAnchor(@NotNull PlayerSession from, @NotNull GenoaShareAnchorPacket packet)
+	private void relayShareAnchor(@NotNull PlayerSession from, @NotNull BedrockPacket packet)
 	{
 		ActiveSession sender = this.relaySessions.stream().filter(activeSession -> activeSession.playerSession == from).findAny().orElse(null);
 		if (sender == null)
@@ -495,15 +497,22 @@ public class SessionsManager
 		int recipients = 0;
 		for (ActiveSession activeSession : this.relaySessions)
 		{
-			if (activeSession != sender && activeSession.playerSession.seesRemotePlayer(sender.uuid))
+			if (activeSession != sender && (RELAY_SHARE_ANCHOR_TO_ALL || activeSession.playerSession.seesRemotePlayer(sender.uuid)))
 			{
 				activeSession.playerSession.sendBedrockPacket(packet);
 				recipients++;
 			}
 		}
-		if (sender.shareAnchorPackets.getAndIncrement() % 40 == 0)
+		if (packet instanceof GenoaShareAnchorPacket shareAnchorPacket)
 		{
-			LogManager.getLogger().info("Share anchor from {} relayed to {} player(s): bottomLeft {} bottomRight {} topLeft {} topRight {}", sender.uuid, recipients, packet.getBottomLeft(), packet.getBottomRight(), packet.getTopLeft(), packet.getTopRight());
+			if (sender.shareAnchorPackets.getAndIncrement() % 40 == 0)
+			{
+				LogManager.getLogger().info("Share anchor from {} relayed to {} player(s): bottomLeft {} bottomRight {} topLeft {} topRight {}", sender.uuid, recipients, shareAnchorPacket.getBottomLeft(), shareAnchorPacket.getBottomRight(), shareAnchorPacket.getTopLeft(), shareAnchorPacket.getTopRight());
+			}
+		}
+		else
+		{
+			LogManager.getLogger().info("{} from {} relayed to {} player(s)", packet.getClass().getSimpleName(), sender.uuid, recipients);
 		}
 	}
 

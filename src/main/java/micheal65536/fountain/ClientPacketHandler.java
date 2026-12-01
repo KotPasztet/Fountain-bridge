@@ -14,6 +14,7 @@ import org.cloudburstmc.protocol.bedrock.packet.GenoaItemPickupPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaNetworkTransformPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaOpenInventoryPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaShareAnchorPacket;
+import org.cloudburstmc.protocol.bedrock.packet.GenoaWorldManipulationPacket;
 import org.cloudburstmc.protocol.bedrock.packet.InventoryTransactionPacket;
 import org.cloudburstmc.protocol.bedrock.packet.MobEquipmentPacket;
 import org.cloudburstmc.protocol.bedrock.packet.MovePlayerPacket;
@@ -27,9 +28,9 @@ import java.util.function.BiConsumer;
 public final class ClientPacketHandler implements BedrockPacketHandler
 {
 	private final PlayerSession playerSession;
-	private final BiConsumer<PlayerSession, GenoaShareAnchorPacket> shareAnchorRelay;
+	private final BiConsumer<PlayerSession, BedrockPacket> shareAnchorRelay;
 
-	public ClientPacketHandler(@NotNull PlayerSession playerSession, @Nullable BiConsumer<PlayerSession, GenoaShareAnchorPacket> shareAnchorRelay)
+	public ClientPacketHandler(@NotNull PlayerSession playerSession, @Nullable BiConsumer<PlayerSession, BedrockPacket> shareAnchorRelay)
 	{
 		this.playerSession = playerSession;
 		this.shareAnchorRelay = shareAnchorRelay;
@@ -83,6 +84,17 @@ public final class ClientPacketHandler implements BedrockPacketHandler
 
 	@Override
 	public PacketSignal handle(GenoaShareAnchorPacket packet)
+	{
+		if (this.shareAnchorRelay == null)
+		{
+			return PacketSignal.UNHANDLED;
+		}
+		this.shareAnchorRelay.accept(this.playerSession, packet);
+		return PacketSignal.HANDLED;
+	}
+
+	@Override
+	public PacketSignal handle(GenoaWorldManipulationPacket packet)
 	{
 		if (this.shareAnchorRelay == null)
 		{
