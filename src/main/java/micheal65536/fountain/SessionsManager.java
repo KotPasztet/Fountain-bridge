@@ -51,6 +51,7 @@ import micheal65536.fountain.utils.TolerantLevelSoundEventSerializer;
 import java.lang.reflect.Field;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -500,40 +501,70 @@ public class SessionsManager
 		{
 			return;
 		}
-		int recipients = 0;
+		String senderWorld = from.getJavaWorldName();
+		ArrayList<String> relayedTo = new ArrayList<>();
+		ArrayList<String> skipped = new ArrayList<>();
 		for (ActiveSession activeSession : this.relaySessions)
 		{
-			if (activeSession != sender && (RELAY_SHARE_ANCHOR_TO_ALL || activeSession.playerSession.seesRemotePlayer(sender.uuid)))
+			if (activeSession == sender)
+			{
+				continue;
+			}
+			String world = activeSession.playerSession.getJavaWorldName();
+			boolean relay;
+			if (RELAY_SHARE_ANCHOR_TO_ALL)
+			{
+				relay = senderWorld != null && senderWorld.equals(world);
+			}
+			else
+			{
+				relay = activeSession.playerSession.seesRemotePlayer(sender.uuid);
+			}
+			if (relay)
 			{
 				activeSession.playerSession.sendBedrockPacket(packet);
-				recipients++;
+				relayedTo.add(activeSession.uuid + "@" + world);
 			}
-		}
-		String time = LocalTime.now().format(RELAY_LOG_TIME_FORMAT);
-		if (packet instanceof GenoaShareAnchorPacket shareAnchorPacket)
-		{
-			int count = sender.shareAnchorPackets.getAndIncrement();
-			if (count % 40 == 0)
+			else
 			{
-				LogManager.getLogger().info("Relay 131 #{} at {} from {} to {} player(s): bottomLeft {} bottomRight {} topLeft {} topRight {}", count, time, sender.uuid, recipients, shareAnchorPacket.getBottomLeft(), shareAnchorPacket.getBottomRight(), shareAnchorPacket.getTopLeft(), shareAnchorPacket.getTopRight());
+				skipped.add(activeSession.uuid + "@" + world);
 			}
 		}
-		else if (packet instanceof GenoaNetworkTransformPacket networkTransformPacket)
+		int count;
+		if (packet instanceof GenoaShareAnchorPacket)
 		{
-			int count = sender.networkTransformPackets.getAndIncrement();
-			if (count % 40 == 0)
-			{
-				Vector4f column3 = networkTransformPacket.getTopRight();
-				LogManager.getLogger().info("Relay 137 #{} at {} from {} to {} player(s): id {} translation ({}, {}, {})", count, time, sender.uuid, recipients, networkTransformPacket.getByte1(), column3.getW(), column3.getX(), column3.getY());
-			}
+			count = sender.shareAnchorPackets.getAndIncrement();
 		}
-		else if (packet instanceof GenoaWorldManipulationPacket worldManipulationPacket)
+		else if (packet instanceof GenoaNetworkTransformPacket)
 		{
-			LogManager.getLogger().info("Relay 132 at {} from {} to {} player(s): type {}", time, sender.uuid, recipients, worldManipulationPacket.getIsWorldTicking());
+			count = sender.networkTransformPackets.getAndIncrement();
 		}
 		else
 		{
-			LogManager.getLogger().info("{} at {} from {} relayed to {} player(s)", packet.getClass().getSimpleName(), time, sender.uuid, recipients);
+			count = 0;
+		}
+		if (count % 40 != 0)
+		{
+			return;
+		}
+		String time = LocalTime.now().format(RELAY_LOG_TIME_FORMAT);
+		String route = String.format("from %s@%s to %d player(s) %s, skipped %s%s", sender.uuid, senderWorld, relayedTo.size(), relayedTo, skipped, RELAY_SHARE_ANCHOR_TO_ALL && senderWorld == null ? ", sender world unknown, not relayed" : "");
+		if (packet instanceof GenoaShareAnchorPacket shareAnchorPacket)
+		{
+			LogManager.getLogger().info("Relay 131 #{} at {} {}: bottomLeft {} bottomRight {} topLeft {} topRight {}", count, time, route, shareAnchorPacket.getBottomLeft(), shareAnchorPacket.getBottomRight(), shareAnchorPacket.getTopLeft(), shareAnchorPacket.getTopRight());
+		}
+		else if (packet instanceof GenoaNetworkTransformPacket networkTransformPacket)
+		{
+			Vector4f column3 = networkTransformPacket.getTopRight();
+			LogManager.getLogger().info("Relay 137 #{} at {} {}: id {} translation ({}, {}, {})", count, time, route, networkTransformPacket.getByte1(), column3.getW(), column3.getX(), column3.getY());
+		}
+		else if (packet instanceof GenoaWorldManipulationPacket worldManipulationPacket)
+		{
+			LogManager.getLogger().info("Relay 132 at {} {}: type {}", time, route, worldManipulationPacket.getIsWorldTicking());
+		}
+		else
+		{
+			LogManager.getLogger().info("Relay {} at {} {}", packet.getClass().getSimpleName(), time, route);
 		}
 	}
 

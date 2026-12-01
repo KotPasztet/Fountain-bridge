@@ -30,6 +30,7 @@ import com.github.steveice10.mc.protocol.data.game.setting.SkinPart;
 import com.github.steveice10.mc.protocol.packet.common.serverbound.ServerboundClientInformationPacket;
 import com.github.steveice10.mc.protocol.packet.common.serverbound.ServerboundCustomPayloadPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundLoginPacket;
+import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundRespawnPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundTakeItemEntityPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetContentPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetSlotPacket;
@@ -166,6 +167,7 @@ public final class PlayerSession
 	private final HashMap<UUID, String> remotePlayerNames = new HashMap<>();
 	private final HashMap<Integer, UUID> remotePlayerEntityIds = new HashMap<>();
 	private volatile Set<String> visibleRemotePlayers = Set.of();
+	private volatile String javaWorldName;
 
 	private final PlayerConnectorPluginWrapper playerConnectorPluginWrapper;
 	private final Consumer<PlayerSession> disconnectCallback;
@@ -258,6 +260,12 @@ public final class PlayerSession
 	public int getAssignedDimensionId()
 	{
 		return this.assignedDimensionId;
+	}
+
+	@Nullable
+	public String getJavaWorldName()
+	{
+		return this.javaWorldName;
 	}
 
 	public boolean isDisconnecting()
@@ -442,6 +450,7 @@ public final class PlayerSession
 	{
 		int javaPlayerEntityId = clientboundLoginPacket.getEntityId();
 		this.javaPlayerEntityInstance = this.entityManager.registerLocalPlayerEntity(javaPlayerEntityId, this::handlePlayerDead);
+		this.setJavaWorldName(clientboundLoginPacket.getCommonPlayerSpawnInfo().getWorldName());
 
 		PlayStatusPacket playStatusPacket = new PlayStatusPacket();
 		playStatusPacket.setStatus(PlayStatusPacket.Status.LOGIN_SUCCESS);
@@ -586,6 +595,17 @@ public final class PlayerSession
 		SetDifficultyPacket setDifficultyPacket = new SetDifficultyPacket();
 		setDifficultyPacket.setDifficulty(difficulty.ordinal());
 		this.sendBedrockPacket(setDifficultyPacket);
+	}
+
+	public void onJavaRespawn(@NotNull ClientboundRespawnPacket clientboundRespawnPacket)
+	{
+		this.setJavaWorldName(clientboundRespawnPacket.getCommonPlayerSpawnInfo().getWorldName());
+	}
+
+	private void setJavaWorldName(@Nullable String worldName)
+	{
+		LogManager.getLogger().info("Java world for {} changed from {} to {}", this.playerConnectorPluginWrapper.getPlayerId(), this.javaWorldName, worldName);
+		this.javaWorldName = worldName;
 	}
 
 	public void onJavaGameModeChanged(@NotNull GameMode gameMode)
