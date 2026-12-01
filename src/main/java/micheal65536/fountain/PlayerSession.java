@@ -31,6 +31,7 @@ import com.github.steveice10.mc.protocol.packet.common.serverbound.ServerboundCl
 import com.github.steveice10.mc.protocol.packet.common.serverbound.ServerboundCustomPayloadPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundLoginPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundRespawnPacket;
+import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundDamageEventPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundTakeItemEntityPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetContentPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetSlotPacket;
@@ -83,6 +84,7 @@ import org.cloudburstmc.protocol.bedrock.packet.GenoaEventFlatbufferPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaGameplaySettingsPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaInventoryDataPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaItemParticlePacket;
+import org.cloudburstmc.protocol.bedrock.packet.GenoaPlayerHurtPacket;
 import org.cloudburstmc.protocol.bedrock.packet.InventoryTransactionPacket;
 import org.cloudburstmc.protocol.bedrock.packet.LevelChunkPacket;
 import org.cloudburstmc.protocol.bedrock.packet.MobEquipmentPacket;
@@ -121,6 +123,7 @@ import micheal65536.fountain.utils.LoginUtils;
 import micheal65536.fountain.utils.entities.ItemJavaEntityInstance;
 import micheal65536.fountain.utils.entities.LivingJavaEntityInstance;
 import micheal65536.fountain.utils.entities.LocalPlayerJavaEntityInstance;
+import micheal65536.fountain.utils.entities.MinecartJavaEntityInstance;
 import micheal65536.fountain.utils.entities.RemotePlayerJavaEntityInstance;
 
 import java.io.Closeable;
@@ -163,6 +166,7 @@ public final class PlayerSession
 
 	private final TcpClientSession java;
 	private final HashMap<Integer, String> javaBiomes = new HashMap<>();
+	private final HashMap<Integer, String> javaDamageTypes = new HashMap<>();
 	private LocalPlayerJavaEntityInstance javaPlayerEntityInstance;
 	private final HashMap<UUID, String> remotePlayerNames = new HashMap<>();
 	private final HashMap<Integer, UUID> remotePlayerEntityIds = new HashMap<>();
@@ -627,6 +631,19 @@ public final class PlayerSession
 		}
 	}
 
+	public void loadJavaDamageTypes(ListTag damageTypesListTag)
+	{
+		this.javaDamageTypes.clear();
+		for (Tag tag : damageTypesListTag)
+		{
+			CompoundTag compoundTag = (CompoundTag) tag;
+			int id = ((IntTag) compoundTag.get("id")).getValue();
+			String name = ((StringTag) compoundTag.get("name")).getValue();
+			this.javaDamageTypes.put(id, name);
+		}
+		LogManager.getLogger().info("Loaded {} Java damage types", this.javaDamageTypes.size());
+	}
+
 	public void handleFabricRegistrySyncData(byte[] data)
 	{
 		this.fabricRegistryManager.handleRegistrySyncData(data);
@@ -921,13 +938,94 @@ public final class PlayerSession
 		this.javaPlayerEntityInstance.killed();
 	}
 
-	public void onJavaEntityHurt(int javaEntityInstanceId)
+	public void onJavaEntityHurt(@NotNull ClientboundDamageEventPacket clientboundDamageEventPacket)
 	{
+		int javaEntityInstanceId = clientboundDamageEventPacket.getEntityId();
 		EntityManager.JavaEntityInstance entityInstance = this.entityManager.getJavaEntity(javaEntityInstanceId);
 		if (entityInstance != null)
 		{
 			entityInstance.hurt();
 		}
+
+		if (this.javaPlayerEntityInstance != null && javaEntityInstanceId == this.javaPlayerEntityInstance.getInstanceId())
+		{
+			this.sendPlayerHurt(clientboundDamageEventPacket);
+		}
+	}
+
+	private void sendPlayerHurt(@NotNull ClientboundDamageEventPacket clientboundDamageEventPacket)
+	{
+		int causeId = clientboundDamageEventPacket.getSourceCauseId();
+		EntityManager.JavaEntityInstance causeEntity = causeId >= 0 ? this.entityManager.getJavaEntity(causeId) : null;
+		String damageType = this.javaDamageTypes.get(clientboundDamageEventPacket.getSourceTypeId());
+
+		Vector3f causePos;
+		if (causeEntity instanceof RemotePlayerJavaEntityInstance)
+		{
+			causePos = causeEntity.getPos().add(0.0f, RemotePlayerJavaEntityInstance.EYE_HEIGHT, 0.0f);
+		}
+		else if (causeEntity instanceof MinecartJavaEntityInstance)
+		{
+			causePos = causeEntity.getPos().add(0.0f, 0.35f, 0.0f);
+		}
+		else if (causeEntity != null && causeEntity != this.javaPlayerEntityInstance)
+		{
+			causePos = causeEntity.getPos();
+		}
+		else
+		{
+			causePos = Vector3f.ZERO;
+		}
+
+		GenoaPlayerHurtPacket genoaPlayerHurtPacket = new GenoaPlayerHurtPacket();
+		genoaPlayerHurtPacket.setInt1(causeEntity instanceof RemotePlayerJavaEntityInstance || causeEntity == this.javaPlayerEntityInstance ? 0x13F : 1);
+		genoaPlayerHurtPacket.setInt2(getActorDamageCause(damageType, causeId >= 0));
+		genoaPlayerHurtPacket.setFloat1(1.0f);
+		genoaPlayerHurtPacket.setFloat2(causePos.getX());
+		genoaPlayerHurtPacket.setFloat3(causePos.getY());
+		genoaPlayerHurtPacket.setFloat4(causePos.getZ());
+		this.sendBedrockPacket(genoaPlayerHurtPacket);
+
+		LogManager.getLogger().info("Player hurt: damage type {} ({}) cause {} direct {} source position {}, sent 144 with actor type 0x{} cause {} damage {} position {}", damageType, clientboundDamageEventPacket.getSourceTypeId(), causeId, clientboundDamageEventPacket.getSourceDirectId(), clientboundDamageEventPacket.getSourcePosition(), Integer.toHexString(genoaPlayerHurtPacket.getInt1()), genoaPlayerHurtPacket.getInt2(), genoaPlayerHurtPacket.getFloat1(), causePos);
+	}
+
+	private static int getActorDamageCause(@Nullable String damageType, boolean hasCauseEntity)
+	{
+		if (damageType == null)
+		{
+			return 0;
+		}
+		if (damageType.startsWith("minecraft:"))
+		{
+			damageType = damageType.substring("minecraft:".length());
+		}
+		return switch (damageType)
+		{
+			case "cactus", "sweet_berry_bush" -> 1;
+			case "mob_attack", "mob_attack_no_aggro", "player_attack", "sting" -> 2;
+			case "arrow", "trident", "mob_projectile", "fireball", "unattributed_fireball", "wither_skull", "thrown" -> 3;
+			case "in_wall", "cramming" -> 4;
+			case "fall", "stalagmite" -> 5;
+			case "in_fire" -> 6;
+			case "on_fire" -> 7;
+			case "lava" -> 8;
+			case "drown" -> 9;
+			case "explosion" -> hasCauseEntity ? 11 : 10;
+			case "bad_respawn_point" -> 10;
+			case "player_explosion" -> 11;
+			case "out_of_world", "outside_border" -> 12;
+			case "magic", "indirect_magic", "dragon_breath" -> 14;
+			case "wither" -> 15;
+			case "starve" -> 16;
+			case "falling_anvil" -> 17;
+			case "thorns" -> 18;
+			case "falling_block", "falling_stalactite" -> 19;
+			case "fly_into_wall" -> 21;
+			case "hot_floor" -> 22;
+			case "fireworks" -> 23;
+			case "lightning_bolt" -> 24;
+			default -> 0;
+		};
 	}
 
 	public void onJavaEntityEvent(int javaEntityInstanceId, @NotNull EntityEvent entityEvent)
