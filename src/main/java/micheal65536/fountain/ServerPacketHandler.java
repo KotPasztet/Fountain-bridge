@@ -27,8 +27,10 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.Client
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundTeleportEntityPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundUpdateAttributesPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.player.ClientboundBlockChangedAckPacket;
+import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.player.ClientboundPlayerCombatKillPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.player.ClientboundPlayerPositionPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.player.ClientboundSetCarriedItemPacket;
+import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.player.ClientboundSetHealthPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.spawn.ClientboundAddEntityPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetContentPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetSlotPacket;
@@ -50,6 +52,7 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.Clientb
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.level.ServerboundAcceptTeleportationPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.level.ServerboundChunkBatchReceivedPacket;
 import com.github.steveice10.opennbt.tag.builtin.CompoundTag;
+import com.github.steveice10.opennbt.tag.builtin.ListTag;
 import com.github.steveice10.packetlib.Session;
 import com.github.steveice10.packetlib.event.session.DisconnectedEvent;
 import com.github.steveice10.packetlib.event.session.SessionAdapter;
@@ -105,7 +108,16 @@ public final class ServerPacketHandler extends SessionAdapter
 			}
 			else if (packet instanceof ClientboundRegistryDataPacket)
 			{
-				this.playerSession.loadJavaBiomes(((CompoundTag) ((ClientboundRegistryDataPacket) packet).getRegistry().get("minecraft:worldgen/biome")).get("value"));
+				CompoundTag registry = ((ClientboundRegistryDataPacket) packet).getRegistry();
+				this.playerSession.loadJavaBiomes(((CompoundTag) registry.get("minecraft:worldgen/biome")).get("value"));
+				if (registry.get("minecraft:damage_type") instanceof CompoundTag damageTypes && damageTypes.get("value") instanceof ListTag damageTypesList)
+				{
+					this.playerSession.loadJavaDamageTypes(damageTypesList);
+				}
+				else
+				{
+					LogManager.getLogger().warn("Registry data has no minecraft:damage_type, player hurt packets will use damage cause 0");
+				}
 			}
 			else if (packet instanceof ClientboundCustomPayloadPacket && ((ClientboundCustomPayloadPacket) packet).getChannel().equals("fabric:registry/sync/direct"))
 			{
@@ -307,7 +319,7 @@ public final class ServerPacketHandler extends SessionAdapter
 			}
 			else if (packet instanceof ClientboundDamageEventPacket)
 			{
-				this.playerSession.onJavaEntityHurt(((ClientboundDamageEventPacket) packet).getEntityId());
+				this.playerSession.onJavaEntityHurt((ClientboundDamageEventPacket) packet);
 			}
 			else if (packet instanceof ClientboundSetPassengersPacket)
 			{
@@ -316,6 +328,14 @@ public final class ServerPacketHandler extends SessionAdapter
 			else if (packet instanceof ClientboundTakeItemEntityPacket)
 			{
 				this.playerSession.onJavaEntityTaken((ClientboundTakeItemEntityPacket) packet);
+			}
+			else if (packet instanceof ClientboundSetHealthPacket)
+			{
+				this.playerSession.onJavaPlayerHealth(((ClientboundSetHealthPacket) packet).getHealth());
+			}
+			else if (packet instanceof ClientboundPlayerCombatKillPacket)
+			{
+				this.playerSession.onJavaPlayerKilled(((ClientboundPlayerCombatKillPacket) packet).getPlayerId());
 			}
 
 			else if (packet instanceof ClientboundPingPacket)
