@@ -183,6 +183,7 @@ public final class PlayerSession
 	private int adventureExperience;
 	private String adventureInstanceId;
 	private volatile Vector3i lastBrokenBlock;
+	private boolean adventureChestDestroySent;
 	private volatile String usedItemUuid;
 	private Map<String, Integer> adventureChestLoot;
 	private Closeable adventureChestLootSubscription;
@@ -1529,6 +1530,16 @@ public final class PlayerSession
 			}
 			loot.items.forEach((uuid, count) -> this.adventureChestLoot.merge(uuid, count, Integer::sum));
 		}
+		boolean destroySent;
+		synchronized (this)
+		{
+			destroySent = this.adventureChestDestroySent;
+			this.adventureChestDestroySent = false;
+		}
+		if (!destroySent)
+		{
+			this.sendAdventureChestDestroy(loot.rarity);
+		}
 		this.onAdventureChestRemoved(loot.rarity);
 		this.sendAdventureChestAward(loot);
 	}
@@ -1553,23 +1564,36 @@ public final class PlayerSession
 
 	public void onAdventureChestBlockRemoved(@NotNull String rarity, @NotNull Vector3i position)
 	{
-		if (position.equals(this.lastBrokenBlock))
+		if (position.equals(this.lastBrokenBlock) && this.sendAdventureChestDestroy(rarity))
 		{
-			String catalogUuid = EarthItemCatalog.getUUID("minecraft:adventure_chest_" + rarity, 0);
-			if (catalogUuid != null)
+			synchronized (this)
 			{
-				GenoaBlockDestroyPacket genoaBlockDestroyPacket = new GenoaBlockDestroyPacket();
-				genoaBlockDestroyPacket.setRuntimeEntityId(this.javaPlayerEntityInstance.bedrockEntityInstance.getInstanceId());
-				genoaBlockDestroyPacket.setItemCatalogUuid(UUID.fromString(catalogUuid));
-				this.sendBedrockPacket(genoaBlockDestroyPacket);
-				LogManager.getLogger().info("Player broke the adventure chest ({}) at {}", rarity, position);
+				this.adventureChestDestroySent = true;
 			}
-			else
-			{
-				LogManager.getLogger().warn("No catalog item for adventure chest {}", rarity);
-			}
+			LogManager.getLogger().info("Player broke the adventure chest ({}) at {}", rarity, position);
 		}
 		this.onAdventureChestRemoved(rarity);
+	}
+
+	private boolean sendAdventureChestDestroy(@NotNull String rarity)
+	{
+		LocalPlayerJavaEntityInstance playerEntity = this.javaPlayerEntityInstance;
+		if (playerEntity == null || playerEntity.bedrockEntityInstance == null)
+		{
+			return false;
+		}
+		String catalogUuid = EarthItemCatalog.getUUID("minecraft:adventure_chest_" + rarity, 0);
+		if (catalogUuid == null)
+		{
+			LogManager.getLogger().warn("No catalog item for adventure chest {}", rarity);
+			return false;
+		}
+		GenoaBlockDestroyPacket genoaBlockDestroyPacket = new GenoaBlockDestroyPacket();
+		genoaBlockDestroyPacket.setRuntimeEntityId(playerEntity.bedrockEntityInstance.getInstanceId());
+		genoaBlockDestroyPacket.setItemCatalogUuid(UUID.fromString(catalogUuid));
+		this.sendBedrockPacket(genoaBlockDestroyPacket);
+		LogManager.getLogger().info("Sent the adventure chest ({}) as destroyed by this player", rarity);
+		return true;
 	}
 
 	public void onAdventureChestRemoved(@NotNull String rarity)
