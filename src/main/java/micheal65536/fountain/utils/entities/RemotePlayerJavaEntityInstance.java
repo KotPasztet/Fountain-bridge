@@ -1,5 +1,7 @@
 package micheal65536.fountain.utils.entities;
 
+import com.github.steveice10.mc.protocol.data.game.entity.player.Animation;
+import org.cloudburstmc.protocol.bedrock.packet.AnimatePacket;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -23,6 +25,28 @@ public final class RemotePlayerJavaEntityInstance extends BaseJavaEntityInstance
 		this.bedrockEntityInstance.setYaw(this.getYaw());
 		this.bedrockEntityInstance.setPitch(this.getPitch());
 		this.bedrockEntityInstance.sendPosition();
+	}
+
+	@Override
+	public boolean handleAnimation(@NotNull Animation animation)
+	{
+		switch (animation)
+		{
+			case SWING_ARM ->
+			{
+				this.bedrockEntityInstance.sendAnimation(AnimatePacket.Action.SWING_ARM);
+				return true;
+			}
+			case CRITICAL_HIT ->
+			{
+				this.bedrockEntityInstance.sendAnimation(AnimatePacket.Action.CRITICAL_HIT);
+				return true;
+			}
+			default ->
+			{
+				return super.handleAnimation(animation);
+			}
+		}
 	}
 
 	@Override
