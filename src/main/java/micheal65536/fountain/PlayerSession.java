@@ -26,6 +26,7 @@ import com.github.steveice10.mc.protocol.data.game.setting.SkinPart;
 import com.github.steveice10.mc.protocol.packet.common.serverbound.ServerboundClientInformationPacket;
 import com.github.steveice10.mc.protocol.packet.common.serverbound.ServerboundCustomPayloadPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundLoginPacket;
+import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundRespawnPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundTakeItemEntityPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetContentPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetSlotPacket;
@@ -35,6 +36,7 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.Clientb
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.ServerboundClientCommandPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.player.ServerboundPlayerActionPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.player.ServerboundSetCarriedItemPacket;
+import com.github.steveice10.mc.protocol.packet.ingame.serverbound.player.ServerboundSwingPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.player.ServerboundUseItemOnPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.player.ServerboundUseItemPacket;
 import com.github.steveice10.opennbt.tag.builtin.CompoundTag;
@@ -134,6 +136,7 @@ public final class PlayerSession
 	private final TcpClientSession java;
 	private final HashMap<Integer, String> javaBiomes = new HashMap<>();
 	private LocalPlayerJavaEntityInstance javaPlayerEntityInstance;
+	private volatile String javaWorldName;
 
 	private final PlayerConnectorPluginWrapper playerConnectorPluginWrapper;
 	private final Consumer<PlayerSession> disconnectCallback;
@@ -218,6 +221,12 @@ public final class PlayerSession
 	public int getAssignedDimensionId()
 	{
 		return this.assignedDimensionId;
+	}
+
+	@Nullable
+	public String getJavaWorldName()
+	{
+		return this.javaWorldName;
 	}
 
 	public boolean isDisconnecting()
@@ -368,10 +377,16 @@ public final class PlayerSession
 		this.chunkManager.tick();
 	}
 
+	public void onJavaRespawn(@NotNull ClientboundRespawnPacket clientboundRespawnPacket)
+	{
+		this.javaWorldName = clientboundRespawnPacket.getCommonPlayerSpawnInfo().getWorldName();
+	}
+
 	public void onJavaLogin(@NotNull ClientboundLoginPacket clientboundLoginPacket)
 	{
 		int javaPlayerEntityId = clientboundLoginPacket.getEntityId();
 		this.javaPlayerEntityInstance = this.entityManager.registerLocalPlayerEntity(javaPlayerEntityId, this::handlePlayerDead);
+		this.javaWorldName = clientboundLoginPacket.getCommonPlayerSpawnInfo().getWorldName();
 
 		PlayStatusPacket playStatusPacket = new PlayStatusPacket();
 		playStatusPacket.setStatus(PlayStatusPacket.Status.LOGIN_SUCCESS);
@@ -867,9 +882,7 @@ public final class PlayerSession
 
 		if (animatePacket.getAction() == AnimatePacket.Action.SWING_ARM)
 		{
-			// TODO: breaks attack cooldown
-			LogManager.getLogger().debug("Ignoring SWING_ARM AnimatePacket because it breaks the attack cooldown");
-			//this.sendJavaPacket(new ServerboundSwingPacket(Hand.MAIN_HAND));
+			this.sendJavaPacket(new ServerboundSwingPacket(Hand.MAIN_HAND));
 		}
 		else
 		{

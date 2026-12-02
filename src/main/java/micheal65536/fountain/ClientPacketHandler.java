@@ -13,20 +13,27 @@ import org.cloudburstmc.protocol.bedrock.packet.GenoaInventoryDataPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaItemPickupPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaNetworkTransformPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaOpenInventoryPacket;
+import org.cloudburstmc.protocol.bedrock.packet.GenoaShareAnchorPacket;
+import org.cloudburstmc.protocol.bedrock.packet.GenoaWorldManipulationPacket;
 import org.cloudburstmc.protocol.bedrock.packet.InventoryTransactionPacket;
 import org.cloudburstmc.protocol.bedrock.packet.MobEquipmentPacket;
 import org.cloudburstmc.protocol.bedrock.packet.MovePlayerPacket;
 import org.cloudburstmc.protocol.bedrock.packet.PlayerActionPacket;
 import org.cloudburstmc.protocol.common.PacketSignal;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.BiConsumer;
 
 public final class ClientPacketHandler implements BedrockPacketHandler
 {
 	private final PlayerSession playerSession;
+	private final BiConsumer<PlayerSession, BedrockPacket> shareAnchorRelay;
 
-	public ClientPacketHandler(@NotNull PlayerSession playerSession)
+	public ClientPacketHandler(@NotNull PlayerSession playerSession, @Nullable BiConsumer<PlayerSession, BedrockPacket> shareAnchorRelay)
 	{
 		this.playerSession = playerSession;
+		this.shareAnchorRelay = shareAnchorRelay;
 	}
 
 	@Override
@@ -76,9 +83,35 @@ public final class ClientPacketHandler implements BedrockPacketHandler
 	}
 
 	@Override
+	public PacketSignal handle(GenoaShareAnchorPacket packet)
+	{
+		if (this.shareAnchorRelay == null)
+		{
+			return PacketSignal.UNHANDLED;
+		}
+		this.shareAnchorRelay.accept(this.playerSession, packet);
+		return PacketSignal.HANDLED;
+	}
+
+	@Override
+	public PacketSignal handle(GenoaWorldManipulationPacket packet)
+	{
+		if (this.shareAnchorRelay == null)
+		{
+			return PacketSignal.UNHANDLED;
+		}
+		this.shareAnchorRelay.accept(this.playerSession, packet);
+		return PacketSignal.HANDLED;
+	}
+
+	@Override
 	public PacketSignal handle(GenoaNetworkTransformPacket packet)
 	{
-		// TODO: what does this do?
+		if (this.shareAnchorRelay == null)
+		{
+			return PacketSignal.HANDLED;
+		}
+		this.shareAnchorRelay.accept(this.playerSession, packet);
 		return PacketSignal.HANDLED;
 	}
 
