@@ -69,6 +69,7 @@ public class EntityTranslator
 			case CREEPER -> new CreeperJavaEntityInstance<>("minecraft:creeper", new CreeperBedrockEntityInstance());
 			case SKELETON -> new MobJavaEntityInstance<>("minecraft:skeleton", new MobBedrockEntityInstance());
 			case SPIDER -> new SpiderJavaEntityInstance<>("minecraft:spider", new SpiderBedrockEntityInstance());
+			case WITCH -> new MobJavaEntityInstance<>("minecraft:witch", new MobBedrockEntityInstance());
 			case ZOMBIE -> new ZombieJavaEntityInstance<>("minecraft:zombie", new ZombieBedrockEntityInstance());
 
 			case MINECART -> new MinecartJavaEntityInstance<>("minecraft:minecart", new MinecartBedrockEntityInstance());

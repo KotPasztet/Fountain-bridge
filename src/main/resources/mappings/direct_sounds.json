@@ -1,10 +1,13 @@
 {
   "block": {
+    "bell": {
+      "use": "block.bell.hit"
+    },
     "glass": {
-      "break": "dig.glass",
+      "break": "random.glass",
       "fall": "fall.stone",
       "hit": "hit.stone",
-      "place": "dig.stone",
+      "place": "dig.glass",
       "step": "step.stone"
     },
     "grass": {
@@ -27,6 +30,13 @@
       "hit": "hit.ladder",
       "place": "dig.wood",
       "step": "step.ladder"
+    },
+    "lever": {
+      "click": "random.click"
+    },
+    "piston": {
+      "contract": "tile.piston.in",
+      "extend": "tile.piston.out"
     },
     "note_block": {
       "basedrum": "note.bd",
@@ -117,6 +127,7 @@
       "burp": "random.burp",
       "death": "game.player.die",
       "hurt": "game.player.hurt",
+      "levelup": "random.levelup",
       "splash": "random.splash",
       "splash_high_speed": "random.splash",
       "swim": "random.swim"
@@ -127,6 +138,10 @@
     },
     "fish": {
       "swim": "step"
+    },
+    "arrow": {
+      "hit": "random.bowhit",
+      "shoot": "random.bow"
     },
     "chicken": {
       "death": "hurt",
@@ -192,6 +207,11 @@
       "squirt": "ink_squirt"
     },
     "tropical_fish": {},
+    "witch": {
+      "ambient": "ambient",
+      "drink": "drink",
+      "throw": "throw"
+    },
     "zombie": {
       "destroy_egg": "fall.egg"
     }
