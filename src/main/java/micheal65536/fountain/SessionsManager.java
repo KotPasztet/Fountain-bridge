@@ -42,6 +42,7 @@ import micheal65536.fountain.connector.plugin.ConnectorPlugin;
 import micheal65536.fountain.connector.plugin.PlayerLoginInfo;
 import micheal65536.fountain.connector.plugin.ResourceLocation;
 import micheal65536.fountain.utils.GenoaDisconnectIdSerializer;
+import micheal65536.fountain.utils.GenoaEntityData;
 import micheal65536.fountain.utils.GenoaEventFlatbufferSerializer;
 import micheal65536.fountain.utils.GenoaItemAwardedNotificationSerializer;
 import micheal65536.fountain.utils.GenoaUpdateBlockDamageSerializer;
@@ -80,6 +81,7 @@ public class SessionsManager
 			.updateSerializer(GenoaItemAwardedNotificationPacket.class, GenoaItemAwardedNotificationSerializer.INSTANCE)
 			.updateSerializer(GenoaUpdateBlockPacket.class, GenoaUpdateBlockDamageSerializer.INSTANCE)
 			.updateSerializer(GenoaEventFlatbufferPacket.class, GenoaEventFlatbufferSerializer.INSTANCE)
+			.helper(GenoaEntityData::createHelper)
 			.build();
 
 	private final String serverAddress;
