@@ -23,6 +23,8 @@ import micheal65536.fountain.utils.entities.MinecartBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.MinecartJavaEntityInstance;
 import micheal65536.fountain.utils.entities.MobBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.MobJavaEntityInstance;
+import micheal65536.fountain.utils.entities.MudPigBedrockEntityInstance;
+import micheal65536.fountain.utils.entities.MudPigJavaEntityInstance;
 import micheal65536.fountain.utils.entities.ParrotBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.ParrotJavaEntityInstance;
 import micheal65536.fountain.utils.entities.PigBedrockEntityInstance;
@@ -146,7 +148,7 @@ public class EntityTranslator
 			case "genoa:wooly_cow" -> new WoolyCowJavaEntityInstance<>("genoa:wooly_cow", new WoolyCowBedrockEntityInstance());
 
 			case "genoa:mottled_pig" -> new PigJavaEntityInstance<>("genoa:mottled_pig", new PigBedrockEntityInstance());
-			case "genoa:mud_pig" -> new PigJavaEntityInstance<>("genoa:mud_pig", new PigBedrockEntityInstance());
+			case "genoa:mud_pig" -> new MudPigJavaEntityInstance<>("genoa:mud_pig", new MudPigBedrockEntityInstance());
 			case "genoa:pale_pig" -> new PigJavaEntityInstance<>("genoa:pale_pig", new PigBedrockEntityInstance());
 			case "genoa:piebald_pig" -> new PigJavaEntityInstance<>("genoa:piebald_pig", new PigBedrockEntityInstance());
 			case "genoa:pink_footed_pig" -> new PigJavaEntityInstance<>("genoa:pink_footed_pig", new PigBedrockEntityInstance());
