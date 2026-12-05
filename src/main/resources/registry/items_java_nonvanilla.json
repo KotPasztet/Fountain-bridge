@@ -1,5 +1,12 @@
 [
   {
+    "name": "fountain:mud_bucket",
+    "bedrock": {
+      "name": "minecraft:bucket",
+      "aux": 5000
+    }
+  },
+  {
     "name": "fountain:persona_mob_spawn_egg",
     "bedrock": {
       "name": "minecraft:spawn_egg",
