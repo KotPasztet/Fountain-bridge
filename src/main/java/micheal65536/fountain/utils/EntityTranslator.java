@@ -146,6 +146,7 @@ public class EntityTranslator
 			case "genoa:wooly_cow" -> new WoolyCowJavaEntityInstance<>("genoa:wooly_cow", new WoolyCowBedrockEntityInstance());
 
 			case "genoa:mottled_pig" -> new PigJavaEntityInstance<>("genoa:mottled_pig", new PigBedrockEntityInstance());
+			case "genoa:mud_pig" -> new PigJavaEntityInstance<>("genoa:mud_pig", new PigBedrockEntityInstance());
 			case "genoa:pale_pig" -> new PigJavaEntityInstance<>("genoa:pale_pig", new PigBedrockEntityInstance());
 			case "genoa:piebald_pig" -> new PigJavaEntityInstance<>("genoa:piebald_pig", new PigBedrockEntityInstance());
 			case "genoa:pink_footed_pig" -> new PigJavaEntityInstance<>("genoa:pink_footed_pig", new PigBedrockEntityInstance());
