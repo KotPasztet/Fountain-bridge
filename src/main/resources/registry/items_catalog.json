@@ -1146,7 +1146,7 @@
   },
   {
     "uuid": "b7a49e8d-0a23-5155-bcd7-b9aa91f9edb0",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 0,
     "stackable": true,
     "category": "construction",
@@ -1154,7 +1154,7 @@
   },
   {
     "uuid": "d1cd3ad5-8120-0459-f0ce-8d302737c246",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 1,
     "stackable": true,
     "category": "construction",
@@ -1162,7 +1162,7 @@
   },
   {
     "uuid": "630ef166-4f55-4a80-98fe-d7d6580872ab",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 2,
     "stackable": true,
     "category": "construction",
@@ -1170,7 +1170,7 @@
   },
   {
     "uuid": "ed7a1dd1-9bac-f5b3-3c83-d4126fcd9947",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 3,
     "stackable": true,
     "category": "construction",
@@ -1178,7 +1178,7 @@
   },
   {
     "uuid": "efa974a7-4426-ab7b-ac64-e54e17ba3316",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 4,
     "stackable": true,
     "category": "construction",
@@ -1186,7 +1186,7 @@
   },
   {
     "uuid": "08a47382-9b17-0335-e000-bd944a43c5e2",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 5,
     "stackable": true,
     "category": "construction",
@@ -1194,7 +1194,7 @@
   },
   {
     "uuid": "b1eebbc3-4061-a062-cceb-25f98c015f1b",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 6,
     "stackable": true,
     "category": "construction",
@@ -1202,7 +1202,7 @@
   },
   {
     "uuid": "462f5e1b-18d0-c5b1-1aff-e1abb2ac2885",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 7,
     "stackable": true,
     "category": "construction",
@@ -1210,7 +1210,7 @@
   },
   {
     "uuid": "0343bf9b-f027-a692-299a-f8d204fb55cd",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 8,
     "stackable": true,
     "category": "construction",
@@ -1218,7 +1218,7 @@
   },
   {
     "uuid": "996a853b-f473-befa-fcc0-e74fa362b3a7",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 9,
     "stackable": true,
     "category": "construction",
@@ -1226,7 +1226,7 @@
   },
   {
     "uuid": "36bc293d-4305-dea0-2396-207fdbf0dcd8",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 10,
     "stackable": true,
     "category": "construction",
@@ -1234,7 +1234,7 @@
   },
   {
     "uuid": "2aa782f3-e6c6-b1f4-336b-e098a8bfc736",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 11,
     "stackable": true,
     "category": "construction",
@@ -1242,7 +1242,7 @@
   },
   {
     "uuid": "dedf353e-d722-162f-ea26-6d1a5478bd45",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 12,
     "stackable": true,
     "category": "construction",
@@ -1250,7 +1250,7 @@
   },
   {
     "uuid": "caa7d569-4796-9e79-4a3e-df764a3ae008",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 13,
     "stackable": true,
     "category": "construction",
@@ -1258,7 +1258,7 @@
   },
   {
     "uuid": "f4278e45-b1d8-faa7-e247-c3bc54c83d4c",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 14,
     "stackable": true,
     "category": "construction",
@@ -1266,7 +1266,7 @@
   },
   {
     "uuid": "8ee13e37-9b80-083e-dce5-0ac3e4491143",
-    "name": "minecraft:concrete_powder",
+    "name": "minecraft:concretePowder",
     "aux": 15,
     "stackable": true,
     "category": "construction",
@@ -3547,7 +3547,7 @@
   },
   {
     "uuid": "c0589660-aa65-740c-f0c9-08349929460a",
-    "name": "minecraft:silver_glazed_terracotta",
+    "name": "minecraft:light_gray_glazed_terracotta",
     "aux": 0,
     "stackable": true,
     "category": "construction",

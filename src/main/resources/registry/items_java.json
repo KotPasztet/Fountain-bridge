@@ -5600,7 +5600,7 @@
     "name": "minecraft:nether_brick",
     "id": 1108,
     "bedrock": {
-      "name": "minecraft:nether_brick"
+      "name": "minecraft:netherbrick"
     }
   },
   {
