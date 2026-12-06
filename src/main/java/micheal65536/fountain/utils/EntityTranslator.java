@@ -132,6 +132,8 @@ public class EntityTranslator
 		{
 			case "genoa:amber_chicken" -> new AgeableJavaEntityInstance<>("genoa:amber_chicken", new AgeableBedrockEntityInstance());
 			case "genoa:bronzed_chicken" -> new AgeableJavaEntityInstance<>("genoa:bronzed_chicken", new AgeableBedrockEntityInstance());
+			case "genoa:cluck_shroom" -> new AgeableJavaEntityInstance<>("genoa:cluck_shroom", new AgeableBedrockEntityInstance());
+			case "genoa:fancy_chicken" -> new AgeableJavaEntityInstance<>("genoa:fancy_chicken", new AgeableBedrockEntityInstance());
 			case "genoa:gold_crested_chicken" -> new AgeableJavaEntityInstance<>("genoa:gold_crested_chicken", new AgeableBedrockEntityInstance());
 			case "genoa:midnight_chicken" -> new AgeableJavaEntityInstance<>("genoa:midnight_chicken", new AgeableBedrockEntityInstance());
 			case "genoa:skewbald_chicken" -> new AgeableJavaEntityInstance<>("genoa:skewbald_chicken", new AgeableBedrockEntityInstance());
@@ -142,6 +144,8 @@ public class EntityTranslator
 			case "genoa:cookie_cow" -> new AgeableJavaEntityInstance<>("genoa:cookie_cow", new AgeableBedrockEntityInstance());
 			case "genoa:cream_cow" -> new AgeableJavaEntityInstance<>("genoa:cream_cow", new AgeableBedrockEntityInstance());
 			case "genoa:dairy_cow" -> new AgeableJavaEntityInstance<>("genoa:dairy_cow", new AgeableBedrockEntityInstance());
+			case "genoa:moo_bloom" -> new AgeableJavaEntityInstance<>("genoa:moo_bloom", new AgeableBedrockEntityInstance());
+			case "genoa:moolip" -> new AgeableJavaEntityInstance<>("genoa:moolip", new AgeableBedrockEntityInstance());
 			case "genoa:pinto_cow" -> new AgeableJavaEntityInstance<>("genoa:pinto_cow", new AgeableBedrockEntityInstance());
 			case "genoa:sunset_cow" -> new AgeableJavaEntityInstance<>("genoa:sunset_cow", new AgeableBedrockEntityInstance());
 			case "genoa:umbra_cow" -> new WoolyCowJavaEntityInstance<>("genoa:umbra_cow", new WoolyCowBedrockEntityInstance());
@@ -160,6 +164,14 @@ public class EntityTranslator
 			case "genoa:harelequin_rabbit" -> new RabbitJavaEntityInstance<>("genoa:harelequin_rabbit", new RabbitBedrockEntityInstance());
 			case "genoa:muddy_foot_rabbit" -> new RabbitJavaEntityInstance<>("genoa:muddy_foot_rabbit", new RabbitBedrockEntityInstance());
 			case "genoa:vested_rabbit" -> new RabbitJavaEntityInstance<>("genoa:vested_rabbit", new RabbitBedrockEntityInstance());
+			case "genoa:albino_rabbit" -> new RabbitJavaEntityInstance<>("genoa:albino_rabbit", new RabbitBedrockEntityInstance());
+			case "genoa:blotched_rabbit" -> new RabbitJavaEntityInstance<>("genoa:blotched_rabbit", new RabbitBedrockEntityInstance());
+			case "genoa:desert_rabbit" -> new RabbitJavaEntityInstance<>("genoa:desert_rabbit", new RabbitBedrockEntityInstance());
+			case "genoa:dusky_rabbit" -> new RabbitJavaEntityInstance<>("genoa:dusky_rabbit", new RabbitBedrockEntityInstance());
+			case "genoa:jumbo_rabbit" -> new RabbitJavaEntityInstance<>("genoa:jumbo_rabbit", new RabbitBedrockEntityInstance());
+			case "genoa:sable_rabbit" -> new RabbitJavaEntityInstance<>("genoa:sable_rabbit", new RabbitBedrockEntityInstance());
+			case "genoa:salt_and_pepper_rabbit" -> new RabbitJavaEntityInstance<>("genoa:salt_and_pepper_rabbit", new RabbitBedrockEntityInstance());
+			case "genoa:violet_rabbit" -> new RabbitJavaEntityInstance<>("genoa:violet_rabbit", new RabbitBedrockEntityInstance());
 
 			case "genoa:flecked_sheep" -> new SheepJavaEntityInstance<>("genoa:flecked_sheep", new SheepBedrockEntityInstance());
 			case "genoa:inky_sheep" -> new SheepJavaEntityInstance<>("genoa:inky_sheep", new SheepBedrockEntityInstance());
@@ -167,11 +179,25 @@ public class EntityTranslator
 			case "genoa:patched_sheep" -> new SheepJavaEntityInstance<>("genoa:patched_sheep", new SheepBedrockEntityInstance());
 			case "genoa:rainbow_sheep" -> new SheepJavaEntityInstance<>("genoa:rainbow_sheep", new SheepBedrockEntityInstance());
 			case "genoa:rocky_sheep" -> new SheepJavaEntityInstance<>("genoa:rocky_sheep", new SheepBedrockEntityInstance());
+			case "genoa:fuzzy_sheep" -> new SheepJavaEntityInstance<>("genoa:fuzzy_sheep", new SheepBedrockEntityInstance());
+			case "genoa:horned_sheep" -> new SheepJavaEntityInstance<>("genoa:horned_sheep", new SheepBedrockEntityInstance());
 
 			case "genoa:genoa_slime" -> new MobJavaEntityInstance<>("genoa:genoa_slime", new MobBedrockEntityInstance());
 			case "genoa:genoa_slime_half" -> new MobJavaEntityInstance<>("genoa:genoa_slime_half", new MobBedrockEntityInstance());
 			case "genoa:genoa_slime_quarter" -> new MobJavaEntityInstance<>("genoa:genoa_slime_quarter", new MobBedrockEntityInstance());
 			case "genoa:tropical_slime" -> new MobJavaEntityInstance<>("genoa:tropical_slime", new MobBedrockEntityInstance());
+
+			case "genoa:furnace_golem" -> new MobJavaEntityInstance<>("genoa:furnace_golem", new MobBedrockEntityInstance());
+			case "genoa:melon_golem" -> new MobJavaEntityInstance<>("genoa:melon_golem", new MobBedrockEntityInstance());
+
+			case "genoa:jolly_llama" -> new AgeableJavaEntityInstance<>("genoa:jolly_llama", new AgeableBedrockEntityInstance());
+			case "genoa:skeleton_wolf" -> new AgeableJavaEntityInstance<>("genoa:skeleton_wolf", new AgeableBedrockEntityInstance());
+			case "genoa:glow_squid" -> new MobJavaEntityInstance<>("genoa:glow_squid", new MobBedrockEntityInstance());
+
+			case "genoa:bone_spider" -> new SpiderJavaEntityInstance<>("genoa:bone_spider", new SpiderBedrockEntityInstance());
+			case "genoa:viler_witch" -> new MobJavaEntityInstance<>("genoa:viler_witch", new MobBedrockEntityInstance());
+			case "genoa:bouldering_zombie" -> new ZombieJavaEntityInstance<>("genoa:bouldering_zombie", new ZombieBedrockEntityInstance());
+			case "genoa:lobber_zombie" -> new ZombieJavaEntityInstance<>("genoa:lobber_zombie", new ZombieBedrockEntityInstance());
 
 			default -> null;
 		};
