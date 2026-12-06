@@ -223,6 +223,7 @@ public class Main
 					@Override
 					protected void initSession(BedrockServerSession session)
 					{
+						DelayedDisconnectNotificationHandler.install(session.getPeer().getChannel());
 						sessionsManager.newClientConnection(session);
 					}
 				})
