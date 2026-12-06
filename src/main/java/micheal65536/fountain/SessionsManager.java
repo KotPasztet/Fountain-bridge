@@ -19,12 +19,14 @@ import org.cloudburstmc.math.vector.Vector4f;
 import org.cloudburstmc.protocol.bedrock.BedrockServerSession;
 import org.cloudburstmc.protocol.bedrock.codec.BedrockCodec;
 import org.cloudburstmc.protocol.bedrock.codec.v425_genoa.Bedrock_v425_Genoa;
+import org.cloudburstmc.protocol.bedrock.data.PacketRecipient;
 import org.cloudburstmc.protocol.bedrock.packet.BedrockPacket;
 import org.cloudburstmc.protocol.bedrock.packet.BedrockPacketHandler;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaDisconnectIdPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaEventFlatbufferPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaItemAwardedNotificationPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaNetworkTransformPacket;
+import org.cloudburstmc.protocol.bedrock.packet.GenoaSetActorMolangVariablesPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaShareAnchorPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaUpdateBlockPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaWorldManipulationPacket;
@@ -45,6 +47,8 @@ import micheal65536.fountain.utils.GenoaDisconnectIdSerializer;
 import micheal65536.fountain.utils.GenoaEntityData;
 import micheal65536.fountain.utils.GenoaEventFlatbufferSerializer;
 import micheal65536.fountain.utils.GenoaItemAwardedNotificationSerializer;
+import micheal65536.fountain.utils.GenoaMolangVariablesPacket;
+import micheal65536.fountain.utils.GenoaMolangVariablesSerializer;
 import micheal65536.fountain.utils.GenoaUpdateBlockDamageSerializer;
 import micheal65536.fountain.utils.LoginUtils;
 import micheal65536.fountain.utils.TolerantLevelSoundEventSerializer;
@@ -76,6 +80,8 @@ public class SessionsManager
 	private static final BedrockCodec BEDROCK_CODEC = Bedrock_v425_Genoa.CODEC.toBuilder()
 			.deregisterPacket(OnScreenTextureAnimationPacket.class)
 			.deregisterPacket(MapCreateLockedCopyPacket.class)
+			.deregisterPacket(GenoaSetActorMolangVariablesPacket.class)
+			.registerPacket(GenoaMolangVariablesPacket::new, GenoaMolangVariablesSerializer.INSTANCE, 145, PacketRecipient.CLIENT)
 			.updateSerializer(GenoaDisconnectIdPacket.class, GenoaDisconnectIdSerializer.INSTANCE)
 			.updateSerializer(LevelSoundEventPacket.class, TolerantLevelSoundEventSerializer.from(Bedrock_v425_Genoa.CODEC))
 			.updateSerializer(GenoaItemAwardedNotificationPacket.class, GenoaItemAwardedNotificationSerializer.INSTANCE)
