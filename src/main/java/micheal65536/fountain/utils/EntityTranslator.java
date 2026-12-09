@@ -24,6 +24,8 @@ import micheal65536.fountain.utils.entities.MinecartJavaEntityInstance;
 import micheal65536.fountain.utils.entities.MobBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.MobJavaEntityInstance;
 import micheal65536.fountain.utils.entities.MudPigBedrockEntityInstance;
+import micheal65536.fountain.utils.entities.JollyLlamaBedrockEntityInstance;
+import micheal65536.fountain.utils.entities.JollyLlamaJavaEntityInstance;
 import micheal65536.fountain.utils.entities.MudPigJavaEntityInstance;
 import micheal65536.fountain.utils.entities.ParrotBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.ParrotJavaEntityInstance;
@@ -190,7 +192,7 @@ public class EntityTranslator
 			case "genoa:furnace_golem" -> new MobJavaEntityInstance<>("genoa:furnace_golem", new MobBedrockEntityInstance());
 			case "genoa:melon_golem" -> new MobJavaEntityInstance<>("genoa:melon_golem", new MobBedrockEntityInstance());
 
-			case "genoa:jolly_llama" -> new AgeableJavaEntityInstance<>("genoa:jolly_llama", new AgeableBedrockEntityInstance());
+			case "genoa:jolly_llama" -> new JollyLlamaJavaEntityInstance<>("genoa:jolly_llama", new JollyLlamaBedrockEntityInstance());
 			case "genoa:skeleton_wolf" -> new AgeableJavaEntityInstance<>("genoa:skeleton_wolf", new AgeableBedrockEntityInstance());
 			case "genoa:glow_squid" -> new MobJavaEntityInstance<>("genoa:glow_squid", new MobBedrockEntityInstance());
 
