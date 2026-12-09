@@ -318,6 +318,7 @@ public class ChunkManager
 						if (entry.getValue() > mostCommonBiomeCount)
 						{
 							mostCommonBiomeId = entry.getKey();
+							mostCommonBiomeCount = entry.getValue();
 						}
 					}
 
