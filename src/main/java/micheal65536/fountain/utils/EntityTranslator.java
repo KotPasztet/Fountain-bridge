@@ -15,6 +15,9 @@ import micheal65536.fountain.utils.entities.AgeableBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.AgeableJavaEntityInstance;
 import micheal65536.fountain.utils.entities.BaseBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.BaseJavaEntityInstanceWithSingleBedrockEntityInstance;
+import micheal65536.fountain.utils.entities.BoneShardJavaEntityInstance;
+import micheal65536.fountain.utils.entities.BoneSpiderBedrockEntityInstance;
+import micheal65536.fountain.utils.entities.BoneSpiderJavaEntityInstance;
 import micheal65536.fountain.utils.entities.CreeperBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.CreeperJavaEntityInstance;
 import micheal65536.fountain.utils.entities.FallingBlockBedrockEntityInstance;
@@ -196,7 +199,8 @@ public class EntityTranslator
 			case "genoa:skeleton_wolf" -> new AgeableJavaEntityInstance<>("genoa:skeleton_wolf", new AgeableBedrockEntityInstance());
 			case "genoa:glow_squid" -> new MobJavaEntityInstance<>("genoa:glow_squid", new MobBedrockEntityInstance());
 
-			case "genoa:bone_spider" -> new SpiderJavaEntityInstance<>("genoa:bone_spider", new SpiderBedrockEntityInstance());
+			case "genoa:bone_spider" -> new BoneSpiderJavaEntityInstance<>("genoa:bone_spider", new BoneSpiderBedrockEntityInstance());
+			case "genoa:bone_shard" -> new BoneShardJavaEntityInstance<>("genoa:bone_shard", new BaseBedrockEntityInstance());
 			case "genoa:viler_witch" -> new MobJavaEntityInstance<>("genoa:viler_witch", new MobBedrockEntityInstance());
 			case "genoa:bouldering_zombie" -> new ZombieJavaEntityInstance<>("genoa:bouldering_zombie", new ZombieBedrockEntityInstance());
 			case "genoa:lobber_zombie" -> new ZombieJavaEntityInstance<>("genoa:lobber_zombie", new ZombieBedrockEntityInstance());
