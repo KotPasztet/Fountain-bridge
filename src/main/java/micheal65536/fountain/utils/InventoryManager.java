@@ -4,7 +4,7 @@ import com.github.steveice10.mc.protocol.codec.MinecraftCodecHelper;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.ItemStack;
 import com.github.steveice10.mc.protocol.packet.common.serverbound.ServerboundCustomPayloadPacket;
 import io.netty.buffer.ByteBuf;
-import io.netty.buffer.ByteBufAllocator;
+import io.netty.buffer.Unpooled;
 import org.apache.logging.log4j.LogManager;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaInventoryDataPacket;
 import org.cloudburstmc.protocol.bedrock.packet.InventoryContentPacket;
@@ -343,7 +343,7 @@ public class InventoryManager
 
 	private void sendInventorySyncRequest(boolean clearHotbar)
 	{
-		ByteBuf byteBuf = ByteBufAllocator.DEFAULT.buffer();
+		ByteBuf byteBuf = Unpooled.buffer();
 		byteBuf.writeBoolean(clearHotbar);
 		byte[] data = new byte[byteBuf.readableBytes()];
 		byteBuf.readBytes(data);
@@ -356,7 +356,7 @@ public class InventoryManager
 
 	private void sendSetHotbarRequest(GenoaInventoryHelper.Item[] hotbar)
 	{
-		ByteBuf byteBuf = ByteBufAllocator.DEFAULT.buffer();
+		ByteBuf byteBuf = Unpooled.buffer();
 		byteBuf.writeBoolean(false);
 		for (GenoaInventoryHelper.Item item : hotbar)
 		{
@@ -380,7 +380,7 @@ public class InventoryManager
 
 	private void sendInitialSetHotbarRequest(GenoaInventoryHelper.Item[] hotbar)
 	{
-		ByteBuf byteBuf = ByteBufAllocator.DEFAULT.buffer();
+		ByteBuf byteBuf = Unpooled.buffer();
 		byteBuf.writeBoolean(true);
 		for (GenoaInventoryHelper.Item item : hotbar)
 		{

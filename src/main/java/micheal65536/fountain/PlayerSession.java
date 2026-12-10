@@ -51,7 +51,6 @@ import com.github.steveice10.opennbt.tag.builtin.StringTag;
 import com.github.steveice10.opennbt.tag.builtin.Tag;
 import com.github.steveice10.packetlib.tcp.TcpClientSession;
 import io.netty.buffer.ByteBuf;
-import io.netty.buffer.ByteBufAllocator;
 import io.netty.buffer.Unpooled;
 import org.apache.logging.log4j.LogManager;
 import org.cloudburstmc.math.vector.Vector2f;
@@ -556,7 +555,7 @@ public final class PlayerSession
 		ServerboundClientInformationPacket serverboundClientInformationPacket = new ServerboundClientInformationPacket("en_GB", HARDCODED_CHUNK_RADIUS, ChatVisibility.FULL, true, Arrays.asList(SkinPart.values()), HandPreference.RIGHT_HAND, false, true);
 		this.sendJavaPacket(serverboundClientInformationPacket);
 
-		ByteBuf byteBuf = ByteBufAllocator.DEFAULT.buffer();
+		ByteBuf byteBuf = Unpooled.buffer();
 		byteBuf.writeBoolean(true);
 		byte[] data = new byte[byteBuf.readableBytes()];
 		byteBuf.readBytes(data);
