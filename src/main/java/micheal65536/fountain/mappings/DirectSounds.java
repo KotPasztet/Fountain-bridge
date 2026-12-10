@@ -12,12 +12,20 @@ import java.util.HashMap;
 public class DirectSounds
 {
 	private static final HashMap<String, String> map = new HashMap<>();
+	private static final HashMap<String, HashMap<String, String>> variantMap = new HashMap<>();
 
 	static
 	{
 		DataFile.load("mappings/direct_sounds.json", root ->
 		{
 			readSegment("", "", root.getAsJsonObject());
+			if (root.getAsJsonObject().has("_variants"))
+			{
+				root.getAsJsonObject().getAsJsonObject("_variants").asMap().forEach((entityIdentifier, sounds) ->
+				{
+					sounds.getAsJsonObject().asMap().forEach((javaName, bedrockName) -> variantMap.computeIfAbsent(javaName, name -> new HashMap<>()).put(entityIdentifier, bedrockName.getAsString()));
+				});
+			}
 		});
 	}
 
@@ -71,6 +79,18 @@ public class DirectSounds
 				}
 			}
 		});
+	}
+
+	public static boolean hasVariantSoundMapping(@NotNull String javaName)
+	{
+		return variantMap.containsKey(javaName);
+	}
+
+	@Nullable
+	public static String getVariantSoundMapping(@NotNull String javaName, @NotNull String entityIdentifier)
+	{
+		HashMap<String, String> variants = variantMap.get(javaName);
+		return variants != null ? variants.get(entityIdentifier) : null;
 	}
 
 	@Nullable

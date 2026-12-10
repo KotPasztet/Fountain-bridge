@@ -1261,6 +1261,12 @@ public final class PlayerSession
 		}
 	}
 
+	@Nullable
+	public String getJavaEntityIdentifierNear(@NotNull Vector3f position, float maxDistance)
+	{
+		return this.entityManager.getJavaEntityIdentifierNear(position, maxDistance);
+	}
+
 	public void onJavaSoundEvent(@NotNull Sound sound, @NotNull Vector3f position, float pitch, float volume)
 	{
 		if (!this.effectManager.handleSoundEvent(sound, position, pitch, volume))

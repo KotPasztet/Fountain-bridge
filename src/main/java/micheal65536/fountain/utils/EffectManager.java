@@ -75,7 +75,19 @@ public class EffectManager
 
 		// TODO: do specific handling here
 
-		String bedrockName = DirectSounds.getDirectSoundMapping(javaName);
+		String bedrockName = null;
+		if (DirectSounds.hasVariantSoundMapping(javaName))
+		{
+			String entityIdentifier = this.playerSession.getJavaEntityIdentifierNear(position, 1.0f);
+			if (entityIdentifier != null)
+			{
+				bedrockName = DirectSounds.getVariantSoundMapping(javaName, entityIdentifier);
+			}
+		}
+		if (bedrockName == null)
+		{
+			bedrockName = DirectSounds.getDirectSoundMapping(javaName);
+		}
 		if (bedrockName == null)
 		{
 			LogManager.getLogger().warn("No direct sound mapping for {}", javaName);

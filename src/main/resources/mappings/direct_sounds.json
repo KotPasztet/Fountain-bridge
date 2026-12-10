@@ -115,24 +115,35 @@
       }
     ],
     "generic": {
+      "big_fall": "damage.fallbig",
       "burn": "random.fizz",
       "drink": "random.drink",
       "eat": "random.eat",
       "explode": "random.explode",
       "extinguish_fire": "random.fizz",
+      "small_fall": "damage.fallsmall",
       "splash": "random.splash",
       "swim": "random.swim"
     },
     "player": {
+      "attack.nodamage": "_ignore",
+      "attack.strong": "_ignore",
+      "attack.weak": "_ignore",
+      "big_fall": "damage.fallbig",
       "burp": "random.burp",
       "death": "game.player.die",
       "hurt": "game.player.hurt",
+      "hurt_drown": "game.player.hurt",
+      "hurt_on_fire": "game.player.hurt",
       "levelup": "random.levelup",
+      "small_fall": "damage.fallsmall",
       "splash": "random.splash",
       "splash_high_speed": "random.splash",
       "swim": "random.swim"
     },
     "hostile": {
+      "big_fall": "damage.fallbig",
+      "small_fall": "damage.fallsmall",
       "splash": "random.splash",
       "swim": "random.swim"
     },
@@ -157,7 +168,25 @@
     },
     "glow_squid": {
       "_bedrock_name": "squid",
+      "ambient": "ambient",
       "squirt": "ink_squirt"
+    },
+    "husk": {
+      "ambient": "ambient"
+    },
+    "iron_golem": {
+      "_bedrock_name": "irongolem",
+      "attack": "throw",
+      "hurt": "hit",
+      "step": "walk"
+    },
+    "llama": {
+      "ambient": "idle",
+      "angry": "angry",
+      "chest": "mob.horse.armor",
+      "eat": "eat",
+      "spit": "spit",
+      "swag": "swag"
     },
     "ocelot": {
       "ambient": "idle",
@@ -200,11 +229,22 @@
       "squish": "big",
       "squish_small": "small"
     },
+    "snow_golem": {
+      "_bedrock_name": "snowgolem",
+      "shoot": "shoot"
+    },
     "spider": {
       "hurt": "say"
     },
     "squid": {
+      "ambient": "ambient",
       "squirt": "ink_squirt"
+    },
+    "stray": {
+      "ambient": "ambient"
+    },
+    "tnt": {
+      "primed": "random.fuse"
     },
     "tropical_fish": {},
     "witch": {
@@ -212,8 +252,68 @@
       "drink": "drink",
       "throw": "throw"
     },
+    "wolf": {
+      "ambient": "bark",
+      "growl": "growl",
+      "pant": "panting",
+      "shake": "shake",
+      "whine": "whine"
+    },
     "zombie": {
       "destroy_egg": "fall.egg"
+    }
+  },
+  "item": {
+    "flintandsteel": {
+      "use": "fire.ignite"
+    }
+  },
+  "_variants": {
+    "genoa:bone_spider": {
+      "entity.spider.ambient": "mob.bone_spider.say",
+      "entity.spider.death": "mob.bone_spider.death",
+      "entity.spider.hurt": "mob.bone_spider.say",
+      "entity.spider.step": "mob.bone_spider.walk"
+    },
+    "genoa:cluck_shroom": {
+      "entity.chicken.egg": "mob.cluck_shroom.lay.mushroom"
+    },
+    "genoa:fancy_chicken": {
+      "entity.chicken.ambient": "mob.fancy_chicken.say",
+      "entity.chicken.death": "mob.fancy_chicken.death",
+      "entity.chicken.hurt": "mob.fancy_chicken.hurt"
+    },
+    "genoa:furnace_golem": {
+      "entity.iron_golem.death": "mob.furnace_golem.death",
+      "entity.iron_golem.hurt": "mob.furnace_golem.hit",
+      "entity.iron_golem.step": "mob.furnace_golem.walk"
+    },
+    "genoa:jolly_llama": {
+      "entity.llama.death": "mob.jolly_llama.death",
+      "entity.llama.hurt": "mob.jolly_llama.hurt",
+      "entity.llama.step": "mob.jolly_llama.step"
+    },
+    "genoa:jumbo_rabbit": {
+      "entity.rabbit.ambient": "mob.jumbo_rabbit.idle",
+      "entity.rabbit.death": "mob.jumbo_rabbit.death",
+      "entity.rabbit.hurt": "mob.jumbo_rabbit.hurt",
+      "entity.rabbit.jump": "mob.jumbo_rabbit.hop"
+    },
+    "genoa:rainbow_sheep": {
+      "entity.sheep.ambient": "mob.rainbow_sheep.say",
+      "entity.sheep.death": "mob.rainbow_sheep.death",
+      "entity.sheep.hurt": "mob.rainbow_sheep.say",
+      "entity.sheep.step": "mob.rainbow_sheep.step"
+    },
+    "genoa:skeleton_wolf": {
+      "entity.wolf.ambient": "mob.skeleton_wolf.bark",
+      "entity.wolf.death": "mob.skeleton_wolf.death",
+      "entity.wolf.growl": "mob.skeleton_wolf.growl",
+      "entity.wolf.hurt": "mob.skeleton_wolf.hurt",
+      "entity.wolf.pant": "mob.skeleton_wolf.panting",
+      "entity.wolf.shake": "mob.skeleton_wolf.shake",
+      "entity.wolf.step": "mob.skeleton_wolf.step",
+      "entity.wolf.whine": "mob.skeleton_wolf.whine"
     }
   }
 }

@@ -41,6 +41,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import micheal65536.fountain.PlayerSession;
+import micheal65536.fountain.utils.entities.BaseJavaEntityInstanceWithSingleBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.LocalPlayerJavaEntityInstance;
 import micheal65536.fountain.utils.entities.RemotePlayerBedrockEntityInstance;
 import micheal65536.fountain.utils.entities.RemotePlayerJavaEntityInstance;
@@ -64,6 +65,27 @@ public class EntityManager
 	public EntityManager(@NotNull PlayerSession playerSession)
 	{
 		this.playerSession = playerSession;
+	}
+
+	@Nullable
+	public String getJavaEntityIdentifierNear(@NotNull Vector3f position, float maxDistance)
+	{
+		String nearestIdentifier = null;
+		float nearestDistance = maxDistance * maxDistance;
+		for (JavaEntityInstance entityInstance : this.javaEntities.values())
+		{
+			if (!(entityInstance instanceof BaseJavaEntityInstanceWithSingleBedrockEntityInstance<?> baseEntityInstance))
+			{
+				continue;
+			}
+			float distance = entityInstance.pos.distanceSquared(position);
+			if (distance <= nearestDistance)
+			{
+				nearestDistance = distance;
+				nearestIdentifier = baseEntityInstance.getEntityIdentifier();
+			}
+		}
+		return nearestIdentifier;
 	}
 
 	public void registerJavaEntity(int instanceId, @NotNull JavaEntityInstance entityInstance)
