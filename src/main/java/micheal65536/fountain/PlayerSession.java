@@ -1190,17 +1190,25 @@ public final class PlayerSession
 		this.damagedBlocks.add(position);
 	}
 
-	public void onBlockChanged(@NotNull Vector3i position, int previousBedrockBlockId, int bedrockBlockId)
+	public void onBlockChanging(@NotNull Vector3i position, int previousBedrockBlockId, int bedrockBlockId)
 	{
-		boolean placed = previousBedrockBlockId == BedrockBlocks.AIR && bedrockBlockId != BedrockBlocks.AIR;
-		if (placed || this.damagedBlocks.contains(position))
+		if (bedrockBlockId == BedrockBlocks.AIR)
+		{
+			if (previousBedrockBlockId != BedrockBlocks.AIR && this.damagedBlocks.contains(position))
+			{
+				this.sendBlockDamage(position, BedrockBlocks.AIR, 0.0f);
+			}
+			return;
+		}
+		if (previousBedrockBlockId == BedrockBlocks.AIR || this.damagedBlocks.contains(position))
 		{
 			this.sendBlockDamage(position, bedrockBlockId, 0.0f);
-			if (bedrockBlockId != BedrockBlocks.AIR)
-			{
-				this.damagedBlocks.remove(position);
-			}
+			this.damagedBlocks.remove(position);
 		}
+	}
+
+	public void onBlockChanged(@NotNull Vector3i position, int previousBedrockBlockId, int bedrockBlockId)
+	{
 		if (previousBedrockBlockId != BedrockBlocks.AIR && bedrockBlockId == BedrockBlocks.AIR && position.equals(this.lastBrokenBlock))
 		{
 			this.onPlayerDestroyedBlock(previousBedrockBlockId);

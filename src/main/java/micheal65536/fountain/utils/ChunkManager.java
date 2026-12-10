@@ -380,6 +380,7 @@ public class ChunkManager
 		if (chunk.setBlock(blockX, blockY, blockZ, 0, bedrockMapping != null ? bedrockMapping.id : REPLACEMENT_BLOCK))
 		{
 			bedrockChanged = true;
+			this.playerSession.onBlockChanging(position, previousBlock, chunk.getBlock(blockX, blockY, blockZ, 0));
 			this.sendBlockUpdate(position, 0, chunk.getBlock(blockX, blockY, blockZ, 0));
 			this.playerSession.onBlockChanged(position, previousBlock, chunk.getBlock(blockX, blockY, blockZ, 0));
 
