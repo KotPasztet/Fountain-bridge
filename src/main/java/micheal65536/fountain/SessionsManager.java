@@ -21,6 +21,7 @@ import org.cloudburstmc.protocol.bedrock.codec.v425_genoa.Bedrock_v425_Genoa;
 import org.cloudburstmc.protocol.bedrock.packet.BedrockPacket;
 import org.cloudburstmc.protocol.bedrock.packet.BedrockPacketHandler;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaDisconnectIdPacket;
+import org.cloudburstmc.protocol.bedrock.packet.GenoaEventFlatbufferPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaItemAwardedNotificationPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GenoaUpdateBlockPacket;
 import org.cloudburstmc.protocol.bedrock.packet.LevelSoundEventPacket;
@@ -37,6 +38,7 @@ import micheal65536.fountain.connector.plugin.ConnectorPlugin;
 import micheal65536.fountain.connector.plugin.PlayerLoginInfo;
 import micheal65536.fountain.connector.plugin.ResourceLocation;
 import micheal65536.fountain.utils.GenoaDisconnectIdSerializer;
+import micheal65536.fountain.utils.GenoaEventFlatbufferSerializer;
 import micheal65536.fountain.utils.GenoaItemAwardedNotificationSerializer;
 import micheal65536.fountain.utils.GenoaUpdateBlockDamageSerializer;
 import micheal65536.fountain.utils.LoginUtils;
@@ -63,6 +65,7 @@ public class SessionsManager
 			.updateSerializer(LevelSoundEventPacket.class, TolerantLevelSoundEventSerializer.from(Bedrock_v425_Genoa.CODEC))
 			.updateSerializer(GenoaItemAwardedNotificationPacket.class, GenoaItemAwardedNotificationSerializer.INSTANCE)
 			.updateSerializer(GenoaUpdateBlockPacket.class, GenoaUpdateBlockDamageSerializer.INSTANCE)
+			.updateSerializer(GenoaEventFlatbufferPacket.class, GenoaEventFlatbufferSerializer.INSTANCE)
 			.build();
 
 	private final String serverAddress;
